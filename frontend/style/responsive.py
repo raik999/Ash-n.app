@@ -8,7 +8,6 @@ from style.theme import Space
 ANCHO_ANGOSTO = 360
 ANCHO_NORMAL = 400
 ANCHO_TABLET = 600
-
 MEGAPIXELES_GAMA_BAJA = 1.6
 
 @dataclass(frozen=True)
@@ -91,10 +90,14 @@ _ACTUAL = Pantalla(
 
 _PREFERENCIA = "auto"
 
+MODO_LIGERO_VISIBLE = False
+
 def pantalla() -> Pantalla:
     return _ACTUAL
 
 def preferencia_ligero() -> str:
+    if not MODO_LIGERO_VISIBLE:
+        return "auto"
     return _PREFERENCIA
 
 def elegir_ligero(valor: str) -> None:
@@ -125,9 +128,10 @@ def medir(page: ft.Page) -> Pantalla:
         ligero=False,
     )
 
-    if _PREFERENCIA == "si":
+    elegido = preferencia_ligero()
+    if elegido == "si":
         ligero = True
-    elif _PREFERENCIA == "no":
+    elif elegido == "no":
         ligero = False
     else:
         ligero = provisional.gama_baja
