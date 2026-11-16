@@ -55,6 +55,7 @@ def settings_row(
                 subtitulo,
                 size=medidas.texto(TextSizes.SMALL),
                 color=Colors.TEXT_MUTED if enabled else Colors.DISABLED_FG,
+                style=ft.TextStyle(height=1.35),
             )
         )
 
@@ -82,8 +83,7 @@ def settings_row(
             spacing=Space.SM + 2,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         ),
-        height=Sizes.TOUCH_MIN + 8,
-        padding=ft.Padding.symmetric(horizontal=Space.XS),
+        padding=ft.Padding.symmetric(horizontal=Space.XS, vertical=Space.XS),
         on_click=on_click if enabled else None,
         ink=on_click is not None and enabled,
         border_radius=Radius.SM,
@@ -103,6 +103,23 @@ def section_title(text: str) -> ft.Container:
         padding=ft.Padding.only(top=Space.LG, bottom=Space.XS, left=Space.XS),
     )
 
+ANCHO_POR_LETRA = 0.56
+
+def _tamano_que_cabe(title: str, botones_derecha: int) -> int:
+    medidas = pantalla()
+
+    ocupado = Sizes.TOUCH_MIN * (1 + max(1, botones_derecha)) + Space.XS * 2
+    disponible = max(80, medidas.ancho - ocupado)
+
+    grande = medidas.texto(TextSizes.SUBTITLE + 2)
+    suelo = medidas.texto(TextSizes.LABEL)
+
+    tamano = grande
+    while tamano > suelo and len(title) * tamano * ANCHO_POR_LETRA > disponible:
+        tamano -= 1
+
+    return tamano
+
 def screen_header(
     title: str,
     on_back: Callable,
@@ -119,7 +136,7 @@ def screen_header(
 
     centro = principal or ft.Text(
         title,
-        size=medidas.texto(TextSizes.SUBTITLE + 2),
+        size=_tamano_que_cabe(title, len(derecha)),
         color=Colors.TEXT_PRIMARY,
         font_family=Fonts.HEADING,
         text_align=ft.TextAlign.CENTER,
