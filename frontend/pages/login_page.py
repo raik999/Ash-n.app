@@ -10,7 +10,8 @@ from components.layout import full_width, screen, vspace
 from context.app_state import AppState
 from services import auth_service
 from services.api_client import ApiError
-from style.theme import Colors, TextSizes
+from style.responsive import pantalla
+from style.theme import Colors, Space, TextSizes
 
 async def view(page: ft.Page, state: AppState) -> ft.View:
     identifier_field = underline_field("Nombre de Usuario o Mail")
@@ -74,6 +75,32 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     def forgot_password(e: ft.ControlEvent) -> None:
         show_error(page, "La recuperacion de contraseña aun no esta disponible")
 
+    enlace_olvide = ft.Container(
+        expand=True,
+        alignment=ft.Alignment.CENTER_RIGHT,
+        content=link_button(
+            "Olvidaste tu contraseña?",
+            forgot_password,
+            bold=False,
+            size=TextSizes.LABEL,
+        ),
+    )
+
+    if pantalla().angosta:
+        fila_recordarme: ft.Control = ft.Column(
+            spacing=0,
+            controls=[
+                ft.Row(controls=[remember_checkbox]),
+                ft.Row(controls=[enlace_olvide]),
+            ],
+        )
+    else:
+        fila_recordarme = ft.Row(
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=Space.XS,
+            controls=[remember_checkbox, enlace_olvide],
+        )
+
     return ft.View(
         route="/login",
         padding=0,
@@ -89,18 +116,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                 vspace(14),
                 password_field,
                 vspace(10),
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        remember_checkbox,
-                        link_button(
-                            "Olvidaste tu contraseña ?",
-                            forgot_password,
-                            bold=False,
-                        ),
-                    ],
-                ),
+                fila_recordarme,
                 vspace(26),
                 full_width(login_button),
                 vspace(90),
