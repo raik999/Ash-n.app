@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from functools import partial
 
 import flet as ft
@@ -107,13 +106,29 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
     menu = ft.AlertDialog(
         shape=ft.RoundedRectangleBorder(radius=Radius.MD),
         bgcolor=Colors.BACKGROUND,
+        title=ft.Text(
+            "Opciones del portafolio",
+            size=medidas.texto(TextSizes.SUBTITLE),
+            color=Colors.TEXT_PRIMARY,
+            font_family=Fonts.HEADING,
+        ),
+        title_padding=ft.Padding.only(
+            left=Space.LG, right=Space.LG, top=Space.LG, bottom=Space.SM
+        ),
+        content_padding=ft.Padding.only(
+            left=Space.XS, right=Space.XS, top=0, bottom=Space.MD
+        ),
         content=ft.Container(
-            width=min(300, medidas.ancho - 80),
+            width=min(360, medidas.ancho - Space.XXL * 2),
             content=ft.Column(
                 tight=True,
-                spacing=2,
+                spacing=Space.XXS,
                 controls=[
-                    opcion(ft.Icons.PHOTO_LIBRARY_OUTLINED, "Organizar publicaciones", organizar),
+                    opcion(
+                        ft.Icons.PHOTO_LIBRARY_OUTLINED,
+                        "Organizar publicaciones",
+                        organizar,
+                    ),
                     opcion(ft.Icons.EDIT, "Editar portafolio", editar),
                     opcion(
                         ft.Icons.DELETE_OUTLINE,
@@ -132,6 +147,9 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
             size=medidas.texto(TextSizes.HEADING),
             color=Colors.TEXT_ON_DARK,
             font_family=Fonts.HEADING,
+            max_lines=2,
+            overflow=ft.TextOverflow.ELLIPSIS,
+            style=ft.TextStyle(height=LineHeight.HEADING, letter_spacing=-0.3),
         )
     ]
 
@@ -143,6 +161,8 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
                 size=medidas.texto(TextSizes.LABEL),
                 color=Colors.TEXT_ON_DARK_SOFT,
                 style=ft.TextStyle(height=LineHeight.BODY),
+                max_lines=4,
+                overflow=ft.TextOverflow.ELLIPSIS,
             )
         )
 
@@ -159,15 +179,25 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
         )
     )
 
-    cabecera_color = ft.Container(
-        bgcolor=color,
-        padding=ft.Padding.only(
-            left=medidas.padding,
-            right=medidas.padding,
-            top=Space.MD,
-            bottom=Space.LG,
-        ),
-        content=ft.Column(spacing=Space.XXS + 2, tight=True, controls=lineas),
+    cabecera_color = ft.Row(
+        spacing=0,
+        controls=[
+            ft.Container(
+                expand=True,
+                bgcolor=color,
+                padding=ft.Padding.only(
+                    left=medidas.padding,
+                    right=medidas.padding,
+                    top=Space.LG,
+                    bottom=Space.XL,
+                ),
+                content=ft.Column(
+                    spacing=Space.XS,
+                    tight=True,
+                    controls=lineas,
+                ),
+            )
+        ],
     )
 
     RELLENO = Space.XS

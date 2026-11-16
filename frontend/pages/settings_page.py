@@ -90,6 +90,31 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         active_color=Colors.BRAND_DARK,
     )
 
+    bloque_ligero: list[ft.Control] = []
+    if responsive.MODO_LIGERO_VISIBLE:
+        bloque_ligero = [
+            settings_row(
+                ft.Icons.SPEED,
+                "Modo ligero",
+                subtitulo=(
+                    "Para que la app vaya más suelta en teléfonos modestos"
+                ),
+                on_click=None,
+                show_chevron=False,
+            ),
+            ft.Container(
+                padding=ft.Padding.only(
+                    left=Space.HUGE + Space.MD,
+                    right=Space.XS,
+                    bottom=Space.XS,
+                ),
+                content=ft.Column(
+                    spacing=Space.XS,
+                    controls=[selector_ligero, estado_actual],
+                ),
+            ),
+        ]
+
     return ft.View(
         route="/settings",
         padding=0,
@@ -124,27 +149,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                                     enabled=False,
                                 ),
                                 section_title("APARIENCIA"),
-                                settings_row(
-                                    ft.Icons.SPEED,
-                                    "Modo ligero",
-                                    subtitulo=(
-                                        "Para que la app vaya más suelta en "
-                                        "teléfonos modestos"
-                                    ),
-                                    on_click=None,
-                                    show_chevron=False,
-                                ),
-                                ft.Container(
-                                    padding=ft.Padding.only(
-                                        left=Space.HUGE + Space.MD,
-                                        right=Space.XS,
-                                        bottom=Space.XS,
-                                    ),
-                                    content=ft.Column(
-                                        spacing=Space.XS,
-                                        controls=[selector_ligero, estado_actual],
-                                    ),
-                                ),
+                                *bloque_ligero,
                                 settings_row(
                                     ft.Icons.DARK_MODE_OUTLINED,
                                     "Modo Oscuro",
