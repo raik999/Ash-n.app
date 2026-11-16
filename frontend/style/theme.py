@@ -122,7 +122,9 @@ class Sizes:
     AVATAR_LARGE = 110
     AVATAR_PROFILE = 78
 
-    NAV_BAR_HEIGHT = 76
+    NAV_BAR_HEIGHT = 80
+
+    NAV_ICON_TOP = 16
 
 def sombra_suave(elevada: bool = False) -> ft.BoxShadow:
     return ft.BoxShadow(
