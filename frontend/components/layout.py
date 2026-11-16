@@ -172,8 +172,11 @@ def bottom_nav(
         e.control.selected_index = selected
         e.control.update()
 
-    def icono(nombre: str) -> ft.Icon:
-        return ft.Icon(nombre, size=Sizes.ICON_LG, color=Colors.TEXT_PRIMARY)
+    def icono(nombre: str) -> ft.Container:
+        return ft.Container(
+            padding=ft.Padding.only(top=Sizes.NAV_ICON_TOP),
+            content=ft.Icon(nombre, size=Sizes.ICON_LG, color=Colors.TEXT_PRIMARY),
+        )
 
     def globito() -> ft.Badge | None:
         if sin_leer <= 0:
