@@ -34,6 +34,10 @@ def selectable_chip(
         animate_opacity=duracion(Motion.FAST),
     )
 
+CIRCULO_LADO = 30
+EQUIS_LADO = 14
+SOLAPE = 6
+
 def removable_chip(
     tag: dict[str, Any],
     *,
@@ -49,12 +53,12 @@ def removable_chip(
                 ft.Container(
                     content=ft.Icon(
                         ft.Icons.CLOSE,
-                        size=16,
+                        size=EQUIS_LADO,
                         color=Colors.BRAND_DARK,
                     ),
                     bgcolor=Colors.CHIP_FALLBACK,
-                    width=30,
-                    height=30,
+                    width=CIRCULO_LADO,
+                    height=CIRCULO_LADO,
                     border_radius=Radius.PILL,
                     alignment=ft.Alignment.CENTER,
                 ),
@@ -65,7 +69,7 @@ def removable_chip(
                         horizontal=Space.MD, vertical=Space.XS + 2
                     ),
                     border_radius=Radius.PILL,
-                    margin=ft.Margin.only(left=-15),
+                    margin=ft.Margin.only(left=-SOLAPE),
                 ),
             ],
         ),
