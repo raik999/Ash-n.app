@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import time
 import unicodedata
 
 from typing import Any, Callable, Iterator
@@ -269,6 +270,40 @@ class Piloto:
     async def esperar(self, veces: float = 1.0) -> None:
         if self.pausa > 0:
             await asyncio.sleep(self.pausa * veces)
+
+        await self.asentarse()
+
+    ESPERA_MAXIMA = 10.0
+    LATIDO = 0.05
+
+    def _ruta_en_pantalla(self) -> str | None:
+        if not self.page.views:
+            return None
+        return getattr(self.page.views[-1], "route", None)
+
+    async def asentarse(self) -> None:
+        fin = time.monotonic() + self.ESPERA_MAXIMA
+
+        while True:
+            ruta = getattr(self.page, "route", None)
+            en_pantalla = self._ruta_en_pantalla()
+
+            if ruta is None or en_pantalla == ruta:
+                return
+
+            if time.monotonic() >= fin:
+                raise ErrorDePiloto(
+                    f"[{self.nombre}] La app se quedo a medio camino: la "
+                    f"ruta ya dice '{ruta}' pero la pantalla que se ve "
+                    f"sigue siendo "
+                    f"{'ninguna' if en_pantalla is None else repr(en_pantalla)}"
+                    f", y asi lleva {self.ESPERA_MAXIMA:.0f} segundos.\n"
+                    "Casi siempre es una de dos: la pantalla de destino "
+                    "reviento mientras se construia, o una llamada al "
+                    "backend se quedo colgada."
+                )
+
+            await asyncio.sleep(self.LATIDO)
 
     def campos(self) -> list[ft.TextField]:
         del_dialogo: list[ft.TextField] = []
