@@ -1,0 +1,17 @@
+venv/
+.venv/
+
+__pycache__/
+*.py[cod]
+
+tests/
+.pytest_cache/
+
+src/uploads/
+
+.env
+*.env
+
+*.log
+.DS_Store
+Thumbs.db
