@@ -11,14 +11,14 @@ from context.app_state import AppState
 from services import auth_service
 from services.api_client import ApiError
 from style.responsive import pantalla
-from style.theme import Colors, Space, TextSizes
+from style.theme import Colors, Sizes, Space, TextSizes
 
 async def view(page: ft.Page, state: AppState) -> ft.View:
-    identifier_field = underline_field("Nombre de Usuario o Mail")
+    identifier_field = underline_field("Usuario o correo electrónico")
     password_field = underline_field("Contraseña", password=True, can_reveal=True)
 
     remember_checkbox = ft.Checkbox(
-        label="Recuerdame",
+        label="Recuérdame",
         value=True,
         label_style=ft.TextStyle(color=Colors.TEXT_BODY, size=TextSizes.BODY),
         fill_color={
@@ -76,10 +76,8 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         show_error(page, "La recuperacion de contraseña aun no esta disponible")
 
     enlace_olvide = ft.Container(
-        expand=True,
-        alignment=ft.Alignment.CENTER_RIGHT,
         content=link_button(
-            "Olvidaste tu contraseña?",
+            "¿Olvidaste tu contraseña?",
             forgot_password,
             bold=False,
             size=TextSizes.LABEL,
@@ -89,17 +87,42 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     if pantalla().angosta:
         fila_recordarme: ft.Control = ft.Column(
             spacing=0,
-            controls=[
-                ft.Row(controls=[remember_checkbox]),
-                ft.Row(controls=[enlace_olvide]),
-            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[remember_checkbox, enlace_olvide],
         )
     else:
         fila_recordarme = ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=Space.XS,
             controls=[remember_checkbox, enlace_olvide],
         )
+
+    medidas = pantalla()
+    ancho_disponible = min(medidas.ancho, Sizes.CONTENT_MAX_WIDTH) - medidas.padding * 2
+    ancho_formulario = min(ancho_disponible, max(260, ancho_disponible * 0.86))
+
+    formulario = ft.Row(
+        alignment=ft.MainAxisAlignment.CENTER,
+        controls=[
+            ft.Container(
+                width=ancho_formulario,
+                content=ft.Column(
+                    spacing=0,
+                    tight=True,
+                    controls=[
+                        identifier_field,
+                        vspace(14),
+                        password_field,
+                        vspace(10),
+                        fila_recordarme,
+                        vspace(26),
+                        full_width(login_button),
+                    ],
+                ),
+            )
+        ],
+    )
 
     return ft.View(
         route="/login",
@@ -112,20 +135,14 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                     controls=[brand_header(size=52, logo_size=92)],
                 ),
                 vspace(60),
-                identifier_field,
-                vspace(14),
-                password_field,
-                vspace(10),
-                fila_recordarme,
-                vspace(26),
-                full_width(login_button),
+                formulario,
                 vspace(90),
                 ft.Row(
                     alignment=ft.MainAxisAlignment.CENTER,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     controls=[
                         ft.Text(
-                            "Aun no te has registrado ?",
+                            "¿Aún no te has registrado?",
                             size=TextSizes.BODY,
                             color=Colors.TEXT_MUTED,
                         ),
