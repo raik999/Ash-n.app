@@ -8,12 +8,14 @@ from components.layout import asegurar_zona
 from context.app_state import AppState
 from pages import (
     account_page,
+    affinities_page,
     avatar_page,
     birthdate_page,
     chat_page,
     chat_settings_page,
     chats_page,
     comments_page,
+    home_page,
     login_page,
     notifications_page,
     portfolio_editor_page,
@@ -27,6 +29,7 @@ from pages import (
     register_page,
     search_page,
     settings_page,
+    tag_feed_page,
     tags_page,
     user_settings_page,
 )
@@ -41,7 +44,7 @@ FONTS = {
     "Poppins Bold": "fonts/Poppins-Bold.ttf",
 }
 
-RUTAS_RAIZ = {"/login", "/profile", "/search", "/chats"}
+RUTAS_RAIZ = {"/login", "/home", "/profile", "/search", "/chats"}
 
 def apilar(page: ft.Page, vista: ft.View) -> None:
     asegurar_zona(vista)
@@ -136,8 +139,10 @@ async def main(page: ft.Page) -> None:
             "/onboarding/avatar": lambda: avatar_page.view(page, state, "/profile"),
             "/profile/tags": lambda: tags_page.view(page, state, "/profile"),
             "/profile/avatar": lambda: avatar_page.view(page, state, "/profile"),
+            "/home": lambda: home_page.view(page, state),
             "/profile": lambda: profile_page.view(page, state),
             "/settings": lambda: settings_page.view(page, state),
+            "/settings/agrados": lambda: affinities_page.view(page, state),
             "/settings/account": lambda: account_page.view(page, state),
             "/settings/account/avatar": lambda: avatar_page.view(
                 page, state, "/settings/account"
@@ -210,6 +215,14 @@ async def main(page: ft.Page) -> None:
             except Exception as error:
                 vista = _vista_de_error(route, error)
 
+        elif route.startswith("/tag/"):
+            partes = route.strip("/").split("/")
+            if len(partes) >= 2 and partes[1].isdigit():
+                try:
+                    vista = await tag_feed_page.view(page, state, int(partes[1]))
+                except Exception as error:
+                    vista = _vista_de_error(route, error)
+
         elif route.startswith("/user/"):
             resto = route.removeprefix("/user/")
             partes = resto.split("/")
@@ -277,6 +290,6 @@ async def main(page: ft.Page) -> None:
     page.update()
 
     if await state.try_restore_session():
-        await page.push_route("/profile")
+        await page.push_route("/home")
     else:
         await page.push_route("/login")
