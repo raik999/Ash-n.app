@@ -8,12 +8,14 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from config.settings import settings
 from services.storage_service import (
+    EXTENSIONES_DE_VIDEO,
     THUMB_SUFIJO,
     crear_miniatura,
+    crear_miniatura_de_video,
     ruta_de_miniatura,
 )
 
-EXTENSIONES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+EXTENSIONES = {".jpg", ".jpeg", ".png", ".webp", ".gif"} | EXTENSIONES_DE_VIDEO
 
 def es_candidata(ruta: Path) -> bool:
     if not ruta.is_file():
@@ -39,7 +41,12 @@ def procesar(carpeta: Path, nombre_legible: str) -> tuple[int, int, int]:
             ya_estaban += 1
             continue
 
-        if crear_miniatura(ruta) is None:
+        if ruta.suffix.lower() in EXTENSIONES_DE_VIDEO:
+            creada = crear_miniatura_de_video(ruta)
+        else:
+            creada = crear_miniatura(ruta)
+
+        if creada is None:
             fallaron += 1
             print(f"    no se pudo: {ruta.name}")
         else:
