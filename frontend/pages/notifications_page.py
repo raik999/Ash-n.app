@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from functools import partial
 from typing import Any
 
@@ -16,6 +15,7 @@ from style.responsive import pantalla
 from style.theme import Colors, Fonts, Sizes, TextSizes
 
 TIPO_LIKE = "like"
+TIPO_AGRADO = "agrado"
 
 async def view(page: ft.Page, state: AppState) -> ft.View:
     if not state.user:
@@ -36,15 +36,21 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     def fila(aviso: dict[str, Any]) -> ft.Control:
         usuario = aviso["user"]
         es_like = aviso["kind"] == TIPO_LIKE
+        es_agrado = aviso["kind"] == TIPO_AGRADO
         es_nueva = bool(aviso.get("is_new"))
 
-        icono = ft.Icons.FAVORITE if es_like else ft.Icons.CHAT_BUBBLE
-        color_icono = Colors.BRAND_RED if es_like else Colors.BRAND_DARK
-        que_hizo = (
-            "le dio me gusta a tu publicacion"
-            if es_like
-            else "comento tu publicacion"
-        )
+        if es_agrado:
+            icono = ft.Icons.VOLUNTEER_ACTIVISM
+            color_icono = Colors.BRAND_RED
+            que_hizo = "te marco como usuario de su agrado"
+        elif es_like:
+            icono = ft.Icons.FAVORITE
+            color_icono = Colors.BRAND_RED
+            que_hizo = "le dio me gusta a tu publicacion"
+        else:
+            icono = ft.Icons.CHAT_BUBBLE
+            color_icono = Colors.BRAND_DARK
+            que_hizo = "comento tu publicacion"
 
         nombre = ft.Container(
             ink=True,
@@ -90,10 +96,17 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                 )
             )
 
+        if es_agrado:
+            al_tocar = partial(abrir_perfil, usuario["username"])
+            ayuda = f"Ver el perfil de {usuario['username']}"
+        else:
+            al_tocar = partial(abrir_post, aviso["post_id"])
+            ayuda = "Ver la publicacion"
+
         return tarjeta(
             bgcolor=Colors.PEACH_SOFT if es_nueva else Colors.SURFACE,
-            on_click=partial(abrir_post, aviso["post_id"]),
-            tooltip="Ver la publicacion",
+            on_click=al_tocar,
+            tooltip=ayuda,
             contenido=ft.Row(
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=12,
@@ -135,7 +148,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
             ft.Icons.CAMPAIGN_OUTLINED,
             "Todavia no hay nada",
             "Aqui vas a ver quien le da me gusta y quien comenta "
-            "tus publicaciones.",
+            "tus publicaciones, y a quien le agradas.",
         )
 
     try:
