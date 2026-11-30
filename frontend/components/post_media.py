@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+import asyncio
+
 from typing import Any
 
 import flet as ft
@@ -11,6 +14,38 @@ from style.theme import Colors, Radius, TextSizes
 
 PROPORCION_MIN = 0.8
 PROPORCION_MAX = 1.91
+_REPRODUCTORES: list[Any] = []
+ESPERA_MAXIMA_AL_PAUSAR = 0.8
+
+def _anotar(reproductor: Any) -> Any:
+    _REPRODUCTORES.append(reproductor)
+    return reproductor
+
+async def _pausar(reproductor: Any) -> None:
+    try:
+        await reproductor.pause()
+    except Exception:
+        pass
+
+def tomar_reproductores() -> list[Any]:
+    activos = list(_REPRODUCTORES)
+    _REPRODUCTORES.clear()
+    return activos
+
+async def pausar(reproductores: list[Any]) -> None:
+    if not reproductores:
+        return
+    try:
+        await asyncio.wait_for(
+            asyncio.gather(*(_pausar(r) for r in reproductores)),
+            timeout=ESPERA_MAXIMA_AL_PAUSAR,
+        )
+    except asyncio.TimeoutError:
+        pass
+
+async def detener_reproductores() -> None:
+    await pausar(tomar_reproductores())
+
 KIND_IMAGE = "image"
 KIND_VIDEO = "video"
 KIND_AUDIO = "audio"
@@ -88,6 +123,32 @@ def grid_cell(post: dict[str, Any], on_click) -> ft.Container:
             cache_width=lado,
             error_content=ft.Container(bgcolor=Colors.SURFACE, expand=True),
         )
+    elif preview["kind"] == KIND_VIDEO and preview.get("thumb_url"):
+        lado = pantalla().pixeles_para(int(pantalla().ancho / pantalla().columnas))
+        contenido = ft.Stack(
+            fit=ft.StackFit.EXPAND,
+            controls=[
+                ft.Image(
+                    src=api.absolute_url(preview["thumb_url"]),
+                    fit=ft.BoxFit.COVER,
+                    cache_width=lado,
+                    error_content=_tarjeta(
+                        ft.Icons.PLAY_CIRCLE_OUTLINE, "Video", Colors.MEDIA_VIDEO, pequena=True
+                    ),
+                ),
+                ft.Container(
+                    alignment=ft.Alignment.CENTER,
+                    content=ft.Container(
+                        width=40,
+                        height=40,
+                        bgcolor="#00000066",
+                        border_radius=Radius.PILL,
+                        alignment=ft.Alignment.CENTER,
+                        content=ft.Icon(ft.Icons.PLAY_ARROW_ROUNDED, size=28, color=Colors.TEXT_ON_DARK),
+                    ),
+                ),
+            ],
+        )
     elif preview["kind"] == KIND_VIDEO:
         contenido = _tarjeta(ft.Icons.PLAY_CIRCLE_OUTLINE, "Video", Colors.MEDIA_VIDEO, pequena=True)
     else:
@@ -164,7 +225,7 @@ def audio_player(src: str, texto: str = "Cancion") -> ft.Control:
             except Exception:
                 pass
 
-    audio = fa.Audio(src=src, autoplay=False, on_state_change=on_state_change)
+    audio = _anotar(fa.Audio(src=src, autoplay=False, on_state_change=on_state_change))
 
     async def alternar(e) -> None:
         if estado["sonando"]:
@@ -230,13 +291,15 @@ def media_item(archivo: dict[str, Any]) -> ft.Control:
         return ft.Container(
             bgcolor=ft.Colors.BLACK,
             expand=True,
-            content=fv.Video(
-                playlist=[fv.VideoMedia(resource=url)],
-                autoplay=False,
-                muted=False,
-                fit=ft.BoxFit.CONTAIN,
-                fill_color=ft.Colors.BLACK,
-                expand=True,
+            content=_anotar(
+                fv.Video(
+                    playlist=[fv.VideoMedia(resource=url)],
+                    autoplay=False,
+                    muted=False,
+                    fit=ft.BoxFit.CONTAIN,
+                    fill_color=ft.Colors.BLACK,
+                    expand=True,
+                )
             ),
         )
 
@@ -260,7 +323,7 @@ def alto_para(archivos: list[dict[str, Any]], ancho: float, respaldo: int) -> in
         return respaldo
 
     proporcion = archivos[0].get("aspect_ratio")
-    if archivos[0].get("kind") != KIND_IMAGE or not proporcion:
+    if archivos[0].get("kind") not in (KIND_IMAGE, KIND_VIDEO) or not proporcion:
         return respaldo
 
     proporcion = min(max(float(proporcion), PROPORCION_MIN), PROPORCION_MAX)
