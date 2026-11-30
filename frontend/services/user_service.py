@@ -60,3 +60,15 @@ async def delete_account(password: str) -> dict[str, Any]:
 
 async def get_public_profile(username: str) -> dict[str, Any]:
     return await api.get(f"/api/users/{username}")
+
+async def estado_agrado(username: str) -> dict[str, Any]:
+    return await api.get(f"/api/users/{username}/agrado")
+
+async def marcar_agrado(username: str) -> dict[str, Any]:
+    return await api.post(f"/api/users/{username}/agrado")
+
+async def quitar_agrado(username: str) -> dict[str, Any]:
+    return await api.delete(f"/api/users/{username}/agrado")
+
+async def mis_agrados() -> list[dict[str, Any]]:
+    return await api.get("/api/users/me/agrados")
