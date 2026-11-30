@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import secrets
 
+from functools import lru_cache
 from pathlib import Path
 from config.settings import settings
 from middleware.error_middleware import ValidationError
 
 THUMB_LADO = 480
-
 THUMB_SUFIJO = "_thumb"
-
 THUMB_CALIDAD = 82
 
 ALLOWED_IMAGE_TYPES: dict[str, str] = {
@@ -80,6 +79,43 @@ def url_de_miniatura(url: str | None) -> str | None:
         return None
 
     return url.rsplit("/", 1)[0] + "/" + ruta.name
+
+ORIENTACIONES_DE_LADO = {5, 6, 7, 8}
+
+@lru_cache(maxsize=4096)
+def _medir(ruta: str) -> tuple[int, int] | None:
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+
+    try:
+        with Image.open(ruta) as imagen:
+            ancho, alto = imagen.size
+            orientacion = imagen.getexif().get(0x0112)
+    except Exception:
+        return None
+
+    if orientacion in ORIENTACIONES_DE_LADO:
+        ancho, alto = alto, ancho
+
+    if ancho <= 0 or alto <= 0:
+        return None
+    return ancho, alto
+
+def proporcion_de_imagen(url: str | None) -> float | None:
+    if not url:
+        return None
+
+    nombre = Path(url).name
+    carpeta = settings.posts_dir if "/posts/" in url else settings.upload_dir
+
+    medidas = _medir(str(carpeta / nombre))
+    if medidas is None:
+        return None
+
+    ancho, alto = medidas
+    return round(ancho / alto, 4)
 
 def borrar_miniatura(url: str | None) -> None:
     if not url:
