@@ -124,7 +124,7 @@ class Sizes:
 
     NAV_BAR_HEIGHT = 80
 
-    NAV_ICON_TOP = 16
+    NAV_ICON_BOTTOM = 12
 
 def sombra_suave(elevada: bool = False) -> ft.BoxShadow:
     return ft.BoxShadow(
