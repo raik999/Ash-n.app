@@ -4,7 +4,7 @@ from functools import partial
 import flet as ft
 
 from components.feedback import confirm_dialog, show_error, show_success
-from components.layout import estado_vacio, safe_update
+from components.layout import estado_vacio, safe_update, salir_de, volver_atras
 from components.post_media import grid_cell
 from components.profile_scroll import grilla_fija
 from components.settings_row import boton_barra, screen_header
@@ -30,7 +30,7 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
     color = portafolio.get("color") or portfolio_service.COLOR_POR_DEFECTO
 
     async def volver(e) -> None:
-        await page.push_route("/profile" if puedo_editar else "/search")
+        await volver_atras(page, "/profile" if puedo_editar else "/search")
 
     async def abrir_publicacion(post_id: int) -> None:
         await page.push_route(f"/post/{post_id}")
@@ -51,7 +51,7 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
 
         cerrar()
         show_success(page, "Portafolio eliminado")
-        await page.push_route("/profile")
+        await salir_de(page, f"/portfolio/{portfolio_id}", "/profile")
 
     def eliminar(e) -> None:
         confirm_dialog(
