@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from config.database import get_db
 from controller import (
@@ -52,7 +53,8 @@ async def upload_my_avatar(
 ) -> AvatarResponse:
     content = await file.read()
 
-    return user_controller.upload_my_avatar(
+    return await run_in_threadpool(
+        user_controller.upload_my_avatar,
         db=db,
         current_user=current_user,
         filename=file.filename or "avatar",

@@ -38,7 +38,7 @@ services:
         condition: service_healthy
 
     ports:
-      - "${PUERTO_API:-8000}:8000"
+      - "127.0.0.1:${PUERTO_API:-8000}:8000"
 
   proxy:
     image: caddy:2-alpine

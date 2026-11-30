@@ -1,4 +1,5 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 from config.database import get_db
 from controller import post_controller
@@ -52,7 +53,7 @@ async def add_file(
     db: Session = Depends(get_db),
 ) -> PostFileResponse:
     content = await file.read()
-    return post_controller.add_file(db, current_user, post_id, content)
+    return await run_in_threadpool(post_controller.add_file, db, current_user, post_id, content)
 
 @router.delete(
     "/{post_id}/files/{file_id}",
