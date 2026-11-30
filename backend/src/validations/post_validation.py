@@ -18,6 +18,16 @@ class PostFileResponse(BaseModel):
 
         return url_de_miniatura(self.url)
 
+    @computed_field
+    @property
+    def aspect_ratio(self) -> float | None:
+        if self.kind != "image":
+            return None
+
+        from services.storage_service import proporcion_de_imagen
+
+        return proporcion_de_imagen(self.url)
+
     model_config = ConfigDict(from_attributes=True)
 
 class PostResponse(BaseModel):
