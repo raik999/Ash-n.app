@@ -6,7 +6,6 @@ from pydantic import BaseModel, EmailStr, Field, field_validator, model_validato
 
 USERNAME_PATTERN = re.compile(r"^[a-zA-Z0-9_.]{3,30}$")
 
-
 class RegisterRequest(BaseModel):
     email: EmailStr = Field(..., description="Correo del usuario")
     name: str = Field(..., min_length=2, max_length=80, description="Nombre completo")
@@ -46,7 +45,6 @@ class RegisterRequest(BaseModel):
             raise ValueError("Las contrasenas no coinciden")
         return self
 
-
 class LoginRequest(BaseModel):
     identifier: str = Field(..., min_length=3, max_length=160)
     password: str = Field(..., min_length=1, max_length=72)
@@ -56,13 +54,19 @@ class LoginRequest(BaseModel):
     def normalize_identifier(cls, value: str) -> str:
         return value.strip().lower()
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr = Field(..., description="Correo ligado a la cuenta")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
     user: dict
-
 
 class MessageResponse(BaseModel):
     detail: str
