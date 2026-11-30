@@ -5,7 +5,7 @@ from typing import Any
 import flet as ft
 
 from components.feedback import avatar_view, foto_de, show_error
-from components.layout import estado_vacio, safe_update, tarjeta
+from components.layout import estado_vacio, safe_update, tarjeta, volver_atras
 from components.settings_row import screen_header
 from context.app_state import AppState
 from pages.chats_page import tiempo_corto
@@ -25,7 +25,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     lista = ft.Column(spacing=6, scroll=ft.ScrollMode.AUTO, expand=True)
 
     async def volver(e) -> None:
-        await page.push_route("/chats")
+        await volver_atras(page, "/chats")
 
     async def abrir_post(post_id: int) -> None:
         await page.push_route(f"/post/{post_id}")
