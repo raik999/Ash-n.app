@@ -19,5 +19,8 @@ async def register(
 async def login(identifier: str, password: str) -> dict[str, Any]:
     return await api.post("/api/auth/login", {"identifier": identifier, "password": password})
 
+async def forgot_password(email: str) -> dict[str, Any]:
+    return await api.post("/api/auth/forgot-password", {"email": email})
+
 async def get_me() -> dict[str, Any]:
     return await api.get("/api/auth/me")
