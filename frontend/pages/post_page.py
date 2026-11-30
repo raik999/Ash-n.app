@@ -4,7 +4,7 @@ from typing import Any
 import flet as ft
 
 from components.feedback import avatar_view, foto_de, show_error
-from components.layout import bottom_nav, safe_update
+from components.layout import bottom_nav, safe_update, volver_atras
 from components.post_media import media_carousel, text_panel
 from components.tag_chip import display_chip
 from context.app_state import AppState
@@ -53,7 +53,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
     soy_el_autor = bool(publicacion.get("can_edit"))
 
     async def volver(e) -> None:
-        await page.push_route("/profile")
+        await volver_atras(page, "/profile")
 
     async def ir_a_comentarios(e) -> None:
         await page.push_route(f"/post/{post_id}/comments")
