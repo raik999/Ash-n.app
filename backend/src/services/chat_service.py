@@ -1,34 +1,38 @@
 from __future__ import annotations
-
 from datetime import datetime, timezone
-
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
 from entities.chat import Chat
 from entities.message import Message
 from entities.user import User
-from middleware.error_middleware import ForbiddenError, NotFoundError, ValidationError
+from middleware.error_middleware import NotFoundError, ValidationError
 from services import user_service
 
-def get_chat_or_404(db: Session, chat_id: int) -> Chat:
-    chat = db.get(Chat, chat_id)
-    if chat is None:
-        raise NotFoundError("Ese chat no existe")
+def get_chat(
+    db: Session,
+    user: User,
+    chat_id: int | None = None,
+    *,
+    con: User | None = None,
+    obligatorio: bool = True,
+) -> Chat | None:
+    if con is not None:
+        a, b = Chat.ordenar(user.id, con.id)
+        chat = db.scalar(select(Chat).where(Chat.user_a_id == a, Chat.user_b_id == b))
+    elif chat_id is not None:
+        chat = db.get(Chat, chat_id)
+    else:
+        raise ValueError("Indica el numero del chat o con quien es")
+
+    if chat is None or not chat.participa(user.id):
+        if obligatorio:
+            raise NotFoundError("Ese chat no existe")
+        return None
+
     return chat
 
-def _exigir_participante(chat: Chat, user: User) -> Chat:
-    if not chat.participa(user.id):
-        raise NotFoundError("Ese chat no existe")
-    return chat
-
-def find_chat(db: Session, un_usuario: int, otro_usuario: int) -> Chat | None:
-    a, b = Chat.ordenar(un_usuario, otro_usuario)
-
-    return db.scalar(select(Chat).where(Chat.user_a_id == a, Chat.user_b_id == b))
-
-def get_or_create_chat(db: Session, user: User, username: str) -> tuple[Chat, bool]:
+def _otra_persona(db: Session, user: User, username: str) -> User:
     otro = user_service.get_user_by_username(db, username)
 
     if otro is None:
@@ -37,7 +41,12 @@ def get_or_create_chat(db: Session, user: User, username: str) -> tuple[Chat, bo
     if otro.id == user.id:
         raise ValidationError("No puedes abrir un chat contigo mismo")
 
-    existente = find_chat(db, user.id, otro.id)
+    return otro
+
+def create_chat(db: Session, user: User, username: str) -> tuple[Chat, bool]:
+    otro = _otra_persona(db, user, username)
+
+    existente = get_chat(db, user, con=otro, obligatorio=False)
     if existente is not None:
         return existente, False
 
@@ -49,10 +58,7 @@ def get_or_create_chat(db: Session, user: User, username: str) -> tuple[Chat, bo
         db.commit()
     except IntegrityError:
         db.rollback()
-        ya_existe = find_chat(db, user.id, otro.id)
-        if ya_existe is None:
-            raise
-        return ya_existe, False
+        return get_chat(db, user, con=otro), False
 
     db.refresh(chat)
     return chat, True
@@ -111,9 +117,6 @@ def count_unread_chats(db: Session, user: User) -> int:
 
 MAX_MENSAJES = 200
 
-def get_chat(db: Session, user: User, chat_id: int) -> Chat:
-    return _exigir_participante(get_chat_or_404(db, chat_id), user)
-
 def list_messages(db: Session, user: User, chat_id: int) -> list[Message]:
     chat = get_chat(db, user, chat_id)
 
@@ -160,7 +163,3 @@ def delete_chat(db: Session, user: User, chat_id: int) -> list[int]:
     db.commit()
 
     return participantes
-
-def exigir_puede_borrar(chat: Chat, user: User) -> None:
-    if not chat.participa(user.id):
-        raise ForbiddenError("No puedes eliminar un chat del que no participas")
