@@ -585,12 +585,15 @@ def enrutador_de_app(page: Any, state: Any) -> Callable:
 
     from pages import (
         account_page,
+        affinities_page,
         avatar_page,
         birthdate_page,
         chat_page,
         chat_settings_page,
         chats_page,
         comments_page,
+        forgot_password_page,
+        home_page,
         login_page,
         notifications_page,
         post_editor_page,
@@ -601,22 +604,29 @@ def enrutador_de_app(page: Any, state: Any) -> Callable:
         register_page,
         search_page,
         settings_page,
+        tag_feed_page,
         tags_page,
+        user_settings_page,
     )
 
     async def route_change(evento: Any) -> None:
         ruta = page.route
 
+        state.vivo.limpiar_pantalla()
+
         rutas = {
             "/login": lambda: login_page.view(page, state),
             "/register": lambda: register_page.view(page, state),
+            "/forgot-password": lambda: forgot_password_page.view(page, state),
             "/onboarding/birthdate": lambda: birthdate_page.view(page, state),
             "/onboarding/tags": lambda: tags_page.view(page, state, "/onboarding/avatar"),
             "/onboarding/avatar": lambda: avatar_page.view(page, state, "/profile"),
             "/profile/tags": lambda: tags_page.view(page, state, "/profile"),
             "/profile/avatar": lambda: avatar_page.view(page, state, "/profile"),
+            "/home": lambda: home_page.view(page, state),
             "/profile": lambda: profile_page.view(page, state),
             "/settings": lambda: settings_page.view(page, state),
+            "/settings/agrados": lambda: affinities_page.view(page, state),
             "/settings/account": lambda: account_page.view(page, state),
             "/settings/account/avatar": lambda: avatar_page.view(
                 page, state, "/settings/account"
@@ -627,7 +637,7 @@ def enrutador_de_app(page: Any, state: Any) -> Callable:
             "/post/new": lambda: post_editor_page.view(page, state),
         }
 
-        publicas = {"/login", "/register"}
+        publicas = {"/login", "/register", "/forgot-password"}
         es_publica = (
             ruta in publicas
             or ruta.startswith("/user/")
@@ -671,10 +681,22 @@ def enrutador_de_app(page: Any, state: Any) -> Callable:
                     apilar(page, vista)
                 return
 
+        if ruta.startswith("/tag/"):
+            partes = ruta.strip("/").split("/")
+            if len(partes) >= 2 and partes[1].isdigit():
+                vista = await tag_feed_page.view(page, state, int(partes[1]))
+                if vista.controls:
+                    apilar(page, vista)
+                return
+
         if ruta.startswith("/user/"):
-            username = ruta.removeprefix("/user/")
+            partes = ruta.removeprefix("/user/").split("/")
+            username = partes[0]
             if username:
-                vista = await public_profile_page.view(page, state, username)
+                if len(partes) > 1 and partes[1] == "settings":
+                    vista = await user_settings_page.view(page, state, username)
+                else:
+                    vista = await public_profile_page.view(page, state, username)
                 if vista.controls:
                     apilar(page, vista)
                 return
