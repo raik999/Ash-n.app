@@ -6,7 +6,7 @@ import flet as ft
 from components.brand_header import brand_header, screen_title
 from components.buttons import link_button, loading_button
 from components.feedback import show_error
-from components.layout import full_width, safe_update, screen, vspace
+from components.layout import full_width, safe_update, screen, volver_a, vspace
 from components.tag_chip import removable_chip, selectable_chip
 from context.app_state import AppState
 from services import user_service
@@ -68,14 +68,14 @@ async def view(page: ft.Page, state: AppState, next_route: str = "/onboarding/av
         try:
             updated_user = await user_service.update_profile(tag_ids=selected_ids)
             state.set_user(updated_user)
-            await page.push_route(next_route)
+            await volver_a(page, next_route)
         except ApiError as error:
             show_error(page, error.message)
         finally:
             set_loading(False)
 
     async def do_skip(e: ft.ControlEvent) -> None:
-        await page.push_route(next_route)
+        await volver_a(page, next_route)
 
     done_button, set_loading = loading_button("Listo", do_save)
 
