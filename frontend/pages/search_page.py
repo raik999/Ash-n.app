@@ -103,7 +103,9 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                     bgcolor=BLOCK_COLORS[index % len(BLOCK_COLORS)],
                     border_radius=Radius.MD,
                     alignment=ft.Alignment.CENTER,
-                    on_click=None,
+                    ink=True,
+                    on_click=partial(open_tag, tag["id"]),
+                    tooltip=f"Ver publicaciones de #{plural(tag['name'])}",
                     content=ft.Text(
                         f"#{plural(tag['name'])}",
                         size=TextSizes.BODY,
@@ -315,6 +317,9 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     async def open_profile(username: str) -> None:
         await state.add_recent("user", username)
         await page.push_route(f"/user/{username}")
+
+    async def open_tag(tag_id: int) -> None:
+        await page.push_route(f"/tag/{tag_id}")
 
     async def wipe_recents() -> None:
         try:
