@@ -5,7 +5,7 @@ import flet as ft
 from components.buttons import loading_button
 from components.feedback import confirm_dialog, show_error, show_success
 from components.fields import underline_field
-from components.layout import safe_update, vspace
+from components.layout import reemplazar, safe_update, volver_a, volver_atras, vspace
 from components.settings_row import screen_header
 from context.app_state import AppState
 from services import portfolio_service
@@ -143,7 +143,10 @@ async def view(
             return
 
         show_success(page, mensaje)
-        await page.push_route(destino)
+        if editando:
+            await volver_a(page, destino)
+        else:
+            await reemplazar(page, destino)
 
     async def guardar(e) -> None:
         titulo = (campo_titulo.value or "").strip()
@@ -190,7 +193,8 @@ async def view(
     )
 
     async def volver(e) -> None:
-        await page.push_route(
+        await volver_atras(
+            page,
             f"/portfolio/{portfolio_id}" if editando else "/profile"
         )
 
