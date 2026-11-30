@@ -9,6 +9,7 @@ from components.feedback import (
     show_error,
     show_success,
 )
+from components.layout import salir_de, volver_a, volver_atras
 from components.settings_row import screen_header, section_title, settings_row
 from context.app_state import AppState
 from services import moderation_service, user_service
@@ -46,7 +47,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
     ya_reportado = await moderation_service.ya_reporte_usuario(username)
 
     async def volver(e) -> None:
-        await page.push_route(f"/user/{username}")
+        await volver_atras(page, f"/user/{username}")
 
     campo_motivo = ft.TextField(
         hint_text="Que esta pasando? (opcional)",
@@ -77,7 +78,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
 
         cerrar()
         show_success(page, "Gracias. Un administrador va a revisarlo.")
-        await page.push_route(f"/user/{username}")
+        await volver_a(page, f"/user/{username}")
 
     def reportar(e) -> None:
         campo_motivo.value = ""
@@ -153,7 +154,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
             f"@{username} no va a poder entrar durante {restantes} "
             f"{'dia' if restantes == 1 else 'dias'}",
         )
-        await page.push_route(f"/user/{username}")
+        await volver_a(page, f"/user/{username}")
 
     def sancionar(e) -> None:
         campo_motivo_sancion.value = ""
@@ -205,7 +206,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
 
         cerrar()
         show_success(page, f"La cuenta de @{username} se elimino")
-        await page.push_route("/search")
+        await salir_de(page, f"/user/{username}", "/search")
 
     def eliminar(e) -> None:
         confirm_dialog(
