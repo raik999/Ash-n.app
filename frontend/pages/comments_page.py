@@ -6,7 +6,7 @@ import flet as ft
 
 from components.feedback import avatar_view, foto_de, show_error
 from components.compose_bar import barra_de_escritura, vaciar
-from components.layout import safe_update
+from components.layout import safe_update, volver_atras
 from components.settings_row import screen_header
 from context.app_state import AppState
 from services import post_service
@@ -128,7 +128,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
         await cargar()
 
     async def volver(e) -> None:
-        await page.push_route(f"/post/{post_id}")
+        await volver_atras(page, f"/post/{post_id}")
 
     await cargar()
 
