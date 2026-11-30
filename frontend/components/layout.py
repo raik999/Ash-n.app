@@ -74,8 +74,32 @@ def vspace(height: int) -> ft.Container:
     return ft.Container(height=height)
 
 async def volver_atras(page: ft.Page, por_defecto: str) -> None:
-    anterior = page.views[-2].route if len(page.views) > 1 else por_defecto
-    await page.push_route(anterior or por_defecto)
+    if len(page.views) > 1:
+        page.views.pop()
+        await page.push_route(page.views[-1].route)
+    else:
+        await page.push_route(por_defecto)
+
+async def volver_a(page: ft.Page, ruta: str) -> None:
+    for indice in range(len(page.views) - 2, -1, -1):
+        if page.views[indice].route == ruta:
+            del page.views[indice + 1 :]
+            break
+    await page.push_route(ruta)
+
+async def reemplazar(page: ft.Page, ruta: str) -> None:
+    if len(page.views) > 1:
+        page.views.pop()
+    await page.push_route(ruta)
+
+async def salir_de(page: ft.Page, ruta: str, por_defecto: str) -> None:
+    rutas = [vista_.route for vista_ in page.views]
+    if ruta in rutas:
+        indice = len(rutas) - 1 - rutas[::-1].index(ruta)
+        if indice > 0:
+            await volver_a(page, rutas[indice - 1])
+            return
+    await page.push_route(por_defecto)
 
 def asegurar_zona(vista_: ft.View) -> ft.View:
     if vista_.data == MARCA_ZONA_SEGURA or vista_.scroll is not None:
@@ -154,31 +178,39 @@ def cuerpo_scroll(
         ),
     )
 
+SECCIONES = ("/home", "/search", "/chats", "/profile")
+
+def seccion_actual(page: ft.Page, por_defecto: int = 0) -> int:
+    if page.views and page.views[0].route in SECCIONES:
+        return SECCIONES.index(page.views[0].route)
+    return por_defecto
+
 def bottom_nav(
     page: ft.Page,
-    selected: int = 3,
+    selected: int | None = None,
     on_change=None,
     sin_leer: int = 0,
 ) -> ft.NavigationBar:
-    DESTINATIONS = {0: "/home", 1: "/search", 2: "/chats", 3: "/profile"}
+    if selected is None:
+        selected = seccion_actual(page)
 
     async def handle_change(e: ft.ControlEvent) -> None:
         index = e.control.selected_index
+        target = SECCIONES[index] if 0 <= index < len(SECCIONES) else None
 
-        if index == selected:
+        if target is None:
+            e.control.selected_index = selected
+            e.control.update()
             return
 
-        target = DESTINATIONS.get(index)
-        if target is not None:
-            await page.push_route(target)
+        if target == page.route:
             return
 
-        e.control.selected_index = selected
-        e.control.update()
+        await page.push_route(target)
 
     def icono(nombre: str) -> ft.Container:
         return ft.Container(
-            padding=ft.Padding.only(top=Sizes.NAV_ICON_TOP),
+            padding=ft.Padding.only(bottom=Sizes.NAV_ICON_BOTTOM),
             content=ft.Icon(nombre, size=Sizes.ICON_LG, color=Colors.TEXT_PRIMARY),
         )
 
