@@ -3,7 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from components.feedback import confirm_dialog, show_error, show_success
-from components.layout import safe_update
+from components.layout import safe_update, salir_de, volver_a, volver_atras
 from components.settings_row import screen_header, section_title, settings_row
 from context.app_state import AppState
 from services import moderation_service, portfolio_service, post_service
@@ -45,7 +45,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
             pass
 
     async def volver(e) -> None:
-        await page.push_route(f"/post/{post_id}")
+        await volver_atras(page, f"/post/{post_id}")
 
     async def editar(e) -> None:
         await page.push_route(f"/post/{post_id}/edit")
@@ -60,7 +60,9 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
 
         cerrar()
         show_success(page, "Publicacion eliminada")
-        await page.push_route("/profile" if soy_el_autor else "/search")
+        for grilla in state.feeds.values():
+            grilla.olvidar(post_id)
+        await salir_de(page, f"/post/{post_id}", "/profile" if soy_el_autor else "/search")
 
     def eliminar(e) -> None:
         confirm_dialog(
@@ -242,7 +244,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
 
         cerrar()
         show_success(page, "Gracias. Un administrador va a revisarlo.")
-        await page.push_route(f"/post/{post_id}")
+        await volver_a(page, f"/post/{post_id}")
 
     def reportar(e) -> None:
         campo_motivo.value = ""
