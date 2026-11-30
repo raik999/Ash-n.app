@@ -63,16 +63,18 @@ async def _registrarse(piloto: Piloto, datos: dict[str, str]) -> None:
 async def _iniciar_sesion(piloto: Piloto, datos: dict[str, str]) -> None:
     await piloto.ir("/login")
 
-    await piloto.escribir("Nombre de Usuario o Mail", datos["username"])
+    await piloto.escribir("Usuario o correo electrónico", datos["username"])
     await piloto.escribir("Contraseña", datos["password"])
 
     await piloto.tocar("Iniciar Sesion")
 
-    if piloto.ruta != "/profile":
+    if piloto.ruta != "/home":
         raise AssertionError(
             f"[{piloto.nombre}] El login no avanzo. Sigue en {piloto.ruta}.\n"
             f"Avisos en pantalla: {piloto.avisos()}"
         )
+
+    await piloto.ir("/profile")
 
 async def _cerrar_sesion(piloto: Piloto) -> None:
     await piloto.ir("/settings/account")
@@ -525,7 +527,7 @@ async def recorrido_validaciones(piloto: Piloto, sufijo: str = "") -> dict[str, 
         piloto.limpiar_avisos()
 
         await piloto.ir("/login")
-        await piloto.escribir("Nombre de Usuario o Mail", datos["username"])
+        await piloto.escribir("Usuario o correo electrónico", datos["username"])
         await piloto.escribir("Contraseña", "ClaveEquivocada999")
         await piloto.tocar("Iniciar Sesion")
 
@@ -539,7 +541,7 @@ async def recorrido_validaciones(piloto: Piloto, sufijo: str = "") -> dict[str, 
     async with piloto.paso("El login rechaza un usuario que no existe"):
         piloto.limpiar_avisos()
 
-        await piloto.escribir("Nombre de Usuario o Mail", "nadie" + sufijo)
+        await piloto.escribir("Usuario o correo electrónico", "nadie" + sufijo)
         await piloto.escribir("Contraseña", datos["password"])
         await piloto.tocar("Iniciar Sesion")
 
@@ -589,6 +591,207 @@ async def recorrido_validaciones(piloto: Piloto, sufijo: str = "") -> dict[str, 
         "descripcion": DESCRIPCION,
     }
 
+async def _entrar_como(piloto: Piloto, usuario: str, clave: str) -> None:
+    await piloto.ir("/login")
+    piloto.limpiar_avisos()
+    await piloto.escribir("Usuario o correo electrónico", usuario)
+    await piloto.escribir("Contraseña", clave)
+    await piloto.tocar("Iniciar Sesion")
+
+def _elegir_opcion_en_dialogo(piloto: Piloto, etiqueta: str) -> None:
+    dialogo = piloto.dialogos_abiertos()[-1]
+    grupo = None
+    for control in descendientes(dialogo):
+        if isinstance(control, ft.RadioGroup):
+            grupo = control
+        if isinstance(control, ft.Radio) and control.label == etiqueta and grupo:
+            grupo.value = control.value
+            return
+    raise AssertionError(f"[{piloto.nombre}] No encontre la opcion '{etiqueta}'")
+
+async def recorrido_chat(piloto: Piloto, sufijo: str = "") -> dict[str, Any]:
+    ana = personaje("ana", "Ana Pintora", sufijo)
+    beto = personaje("beto", "Beto Musico", sufijo)
+
+    SALUDO = "Hola Ana, me encanto tu ultima obra"
+    RESPUESTA = "Gracias Beto, que bueno que te gusto"
+
+    async with piloto.paso("Ana y Beto crean sus cuentas"):
+        await _registrarse(piloto, ana)
+        await _cerrar_sesion(piloto)
+        await _registrarse(piloto, beto)
+
+    async with piloto.paso("Beto abre el chat desde el perfil de Ana"):
+        await piloto.ir(f"/user/{ana['username']}")
+        await piloto.tocar(f"Enviar un mensaje a {ana['username']}")
+        if not piloto.ruta.startswith("/chat/"):
+            raise AssertionError(f"Esperaba el chat y estoy en {piloto.ruta}")
+        piloto.exigir_texto(f"Escribile a {ana['username']} para empezar")
+
+    ruta_del_chat = piloto.ruta
+
+    async with piloto.paso("Un mensaje vacio no se envia"):
+        await piloto.escribir("Escribe un mensaje", "     ")
+        await piloto.tocar(f"Enviar a {ana['username']}")
+        piloto.exigir_texto(f"Escribile a {ana['username']} para empezar")
+
+    async with piloto.paso("Beto le escribe a Ana"):
+        await piloto.escribir("Escribe un mensaje", SALUDO)
+        await piloto.tocar(f"Enviar a {ana['username']}")
+        piloto.exigir_texto(SALUDO)
+        if piloto.campo("Escribe un mensaje").value:
+            raise AssertionError("El campo deberia quedar vacio despues de enviar")
+
+    async with piloto.paso("Ana ve el mensaje sin leer en Mensajes"):
+        await _cerrar_sesion(piloto)
+        await _iniciar_sesion(piloto, ana)
+        await piloto.ir("/chats")
+
+        if piloto.state.chats_sin_leer != 1:
+            raise AssertionError(
+                f"Ana deberia tener 1 chat sin leer y tiene {piloto.state.chats_sin_leer}"
+            )
+        piloto.exigir_texto(SALUDO)
+
+    async with piloto.paso("Ana abre el chat y responde"):
+        await piloto.tocar(f"Abrir el chat con {beto['username']}")
+        _sigue_en(piloto, ruta_del_chat, "Deberia abrir el mismo chat que creo Beto")
+        piloto.exigir_texto(SALUDO)
+
+        await piloto.escribir("Escribe un mensaje", RESPUESTA)
+        await piloto.tocar(f"Enviar a {beto['username']}")
+        piloto.exigir_texto(RESPUESTA)
+
+    async with piloto.paso("Al volver a Mensajes ya no hay nada sin leer"):
+        await piloto.tocar("Volver")
+        await piloto.esperar()
+        await piloto.state.refrescar_sin_leer()
+        if piloto.state.chats_sin_leer != 0:
+            raise AssertionError(
+                f"Despues de leerlo deberian quedar 0 sin leer y hay {piloto.state.chats_sin_leer}"
+            )
+
+    async with piloto.paso("Beto ve la respuesta y borra el chat desde el perfil de Ana"):
+        await _cerrar_sesion(piloto)
+        await _iniciar_sesion(piloto, beto)
+
+        await piloto.ir(f"/user/{ana['username']}")
+        await piloto.tocar(f"Enviar un mensaje a {ana['username']}")
+        _sigue_en(piloto, ruta_del_chat, "Abrir otra vez el chat deberia dar el mismo")
+        piloto.exigir_texto(RESPUESTA)
+
+        await piloto.tocar("Configuracion del chat")
+        piloto.limpiar_avisos()
+        await piloto.tocar("Eliminar chat")
+        await piloto.tocar_en_dialogo("Eliminar")
+
+        if not piloto.hubo_aviso("Chat eliminado"):
+            raise AssertionError(f"Esperaba el aviso de chat eliminado. Avisos: {piloto.avisos()}")
+
+        _sigue_en(piloto, f"/user/{ana['username']}", "Al borrar el chat deberia volver al perfil")
+
+    chat_id = int(ruta_del_chat.strip("/").split("/")[1])
+    return {"ana": ana, "beto": beto, "chat_id": chat_id, "saludo": SALUDO}
+
+ADMIN = {"username": "carla", "password": CLAVE}
+OTRA_ADMIN = "dani"
+
+async def recorrido_moderacion(piloto: Piloto, sufijo: str = "") -> dict[str, Any]:
+    ana = personaje("ana", "Ana Pintora", sufijo)
+    beto = personaje("beto", "Beto Musico", sufijo)
+    MOTIVO_REPORTE = "Publica contenido que no es suyo"
+    MOTIVO_SANCION = "Copiar obras de otros artistas"
+
+    async with piloto.paso("Ana y Beto crean sus cuentas"):
+        await _registrarse(piloto, ana)
+        await _cerrar_sesion(piloto)
+        await _registrarse(piloto, beto)
+
+    async with piloto.paso("Beto no ve las opciones de administracion"):
+        await piloto.ir(f"/user/{ana['username']}/settings")
+        piloto.exigir_texto("Reportar cuenta")
+        if piloto.hay_texto("Suspender cuenta"):
+            raise AssertionError("Beto no es administrador y ve 'Suspender cuenta'")
+
+    async with piloto.paso("Beto reporta la cuenta de Ana"):
+        piloto.limpiar_avisos()
+        await piloto.tocar("Reportar cuenta")
+        await piloto.escribir("Que esta pasando", MOTIVO_REPORTE)
+        await piloto.tocar_en_dialogo("Enviar reporte")
+
+        if not piloto.hubo_aviso("Un administrador va a revisarlo"):
+            raise AssertionError(f"Esperaba el aviso del reporte. Avisos: {piloto.avisos()}")
+
+    async with piloto.paso("No puede reportarla dos veces"):
+        await piloto.ir(f"/user/{ana['username']}/settings")
+        piloto.exigir_texto("Ya reportaste esta cuenta")
+        if piloto.hay_texto("Reportar cuenta"):
+            raise AssertionError("El boton de reportar deberia haber cambiado")
+
+    async with piloto.paso("Carla, administradora, no puede suspender a otra administradora"):
+        await _cerrar_sesion(piloto)
+        await _iniciar_sesion(piloto, ADMIN)
+
+        await piloto.ir(f"/user/{OTRA_ADMIN}/settings")
+        piloto.limpiar_avisos()
+        await piloto.tocar("Suspender cuenta")
+        _elegir_opcion_en_dialogo(piloto, "1 dia")
+        await piloto.tocar_en_dialogo("Suspender")
+
+        if not piloto.hubo_aviso("otro administrador"):
+            raise AssertionError(
+                f"Esperaba el error de que no se puede suspender a otra "
+                f"administradora. Avisos: {piloto.avisos()}"
+            )
+
+    async with piloto.paso("Carla suspende a Ana por 1 dia"):
+        await piloto.ir(f"/user/{ana['username']}/settings")
+        piloto.exigir_texto("ADMINISTRACION")
+
+        piloto.limpiar_avisos()
+        await piloto.tocar("Suspender cuenta")
+        _elegir_opcion_en_dialogo(piloto, "1 dia")
+        await piloto.escribir("Motivo", MOTIVO_SANCION)
+        await piloto.tocar_en_dialogo("Suspender")
+
+        if not piloto.hubo_aviso(f"@{ana['username']} no va a poder entrar durante 1 dia"):
+            raise AssertionError(f"Esperaba el aviso de la suspension. Avisos: {piloto.avisos()}")
+
+        _sigue_en(piloto, f"/user/{ana['username']}", "Despues de suspender deberia volver al perfil")
+
+    async with piloto.paso("Ana se equivoca de contrasena"):
+        await _cerrar_sesion(piloto)
+        await _entrar_como(piloto, ana["username"], "NoEsMiClave1")
+
+        _sigue_en(piloto, "/login", "Con la contrasena equivocada no deberia entrar")
+        if not (
+            piloto.hubo_aviso("incorrectos")
+            or "incorrectos" in _error_del_campo(piloto, "Contraseña").lower()
+        ):
+            raise AssertionError(
+                f"Esperaba el error de usuario o contrasena incorrectos. Avisos: {piloto.avisos()}"
+            )
+        if piloto.hubo_aviso("suspendida"):
+            raise AssertionError("No deberia decir que la cuenta esta suspendida")
+
+    async with piloto.paso("Con la contrasena correcta ve que esta suspendida"):
+        await _entrar_como(piloto, ana["username"], ana["password"])
+
+        _sigue_en(piloto, "/login", "Una cuenta suspendida no deberia poder entrar")
+        if not piloto.hubo_aviso("Tu cuenta esta suspendida. Faltan 1 dia"):
+            raise AssertionError(f"Esperaba el aviso de suspension. Avisos: {piloto.avisos()}")
+        if not piloto.hubo_aviso(MOTIVO_SANCION):
+            raise AssertionError(f"El aviso deberia incluir el motivo. Avisos: {piloto.avisos()}")
+        if piloto.state.is_authenticated:
+            raise AssertionError("La app no deberia haber guardado una sesion para Ana")
+
+    return {
+        "ana": ana,
+        "beto": beto,
+        "motivo_reporte": MOTIVO_REPORTE,
+        "motivo_sancion": MOTIVO_SANCION,
+    }
+
 RECORRIDOS = {
     "onboarding": {
         "titulo": "Onboarding del perfil",
@@ -614,5 +817,22 @@ RECORRIDOS = {
             "final, todo bien."
         ),
         "funcion": recorrido_validaciones,
+    },
+    "chat": {
+        "titulo": "Una conversacion desde el perfil",
+        "resumen": (
+            "Beto le escribe a Ana desde su perfil, Ana lo ve sin leer y "
+            "responde, y Beto borra el chat y vuelve al perfil de Ana."
+        ),
+        "funcion": recorrido_chat,
+    },
+    "moderacion": {
+        "titulo": "Reporte y suspension de una cuenta",
+        "resumen": (
+            "Beto reporta a Ana, una administradora la suspende 1 dia y Ana "
+            "ya no puede entrar. Revisa tambien los errores del camino. "
+            "Necesita que las administradoras carla y dani existan antes."
+        ),
+        "funcion": recorrido_moderacion,
     },
 }
