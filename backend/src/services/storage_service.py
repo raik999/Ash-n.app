@@ -36,7 +36,13 @@ def _detect_image_type(content: bytes) -> str | None:
 
     return None
 
+EXTENSIONES_DE_VIDEO = {".mp4", ".webm", ".avi", ".mov", ".mkv"}
+
+SEGUNDO_DE_VISTA_PREVIA = 1.0
+
 def ruta_de_miniatura(original: Path) -> Path:
+    if original.suffix.lower() in EXTENSIONES_DE_VIDEO:
+        return original.with_name(original.stem + THUMB_SUFIJO + ".jpg")
     return original.with_stem(original.stem + THUMB_SUFIJO)
 
 def crear_miniatura(original: Path) -> Path | None:
@@ -61,6 +67,39 @@ def crear_miniatura(original: Path) -> Path | None:
                 imagen = imagen.convert("RGB")
 
             imagen.save(destino, "JPEG", quality=THUMB_CALIDAD, optimize=True)
+    except Exception:
+        destino.unlink(missing_ok=True)
+        return None
+
+    return destino
+
+def crear_miniatura_de_video(original: Path) -> Path | None:
+    try:
+        import av
+        from PIL import Image
+    except ImportError:
+        return None
+
+    destino = ruta_de_miniatura(original)
+
+    try:
+        with av.open(str(original)) as contenedor:
+            pista = contenedor.streams.video[0]
+
+            duracion = float(pista.duration * pista.time_base) if pista.duration else 0.0
+            segundo = min(SEGUNDO_DE_VISTA_PREVIA, duracion / 2) if duracion else 0.0
+            if segundo > 0:
+                contenedor.seek(int(segundo / pista.time_base), stream=pista)
+
+            cuadro = next(contenedor.decode(pista))
+            imagen = cuadro.to_image()
+
+            giro = getattr(cuadro, "rotation", 0) or 0
+            if giro:
+                imagen = imagen.rotate(giro, expand=True)
+
+        imagen.thumbnail((THUMB_LADO, THUMB_LADO), Image.Resampling.LANCZOS)
+        imagen.convert("RGB").save(destino, "JPEG", quality=THUMB_CALIDAD, optimize=True)
     except Exception:
         destino.unlink(missing_ok=True)
         return None
@@ -262,6 +301,8 @@ def save_post_file(post_id: int, content: bytes) -> tuple[str, str]:
 
     if kind == KIND_IMAGE:
         crear_miniatura(destination)
+    elif kind == KIND_VIDEO:
+        crear_miniatura_de_video(destination)
 
     return f"/uploads/posts/{safe_filename}", kind
 
