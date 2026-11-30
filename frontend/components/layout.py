@@ -73,6 +73,10 @@ def full_width(control: ft.Control) -> ft.Row:
 def vspace(height: int) -> ft.Container:
     return ft.Container(height=height)
 
+async def volver_atras(page: ft.Page, por_defecto: str) -> None:
+    anterior = page.views[-2].route if len(page.views) > 1 else por_defecto
+    await page.push_route(anterior or por_defecto)
+
 def asegurar_zona(vista_: ft.View) -> ft.View:
     if vista_.data == MARCA_ZONA_SEGURA or vista_.scroll is not None:
         return vista_
@@ -156,7 +160,7 @@ def bottom_nav(
     on_change=None,
     sin_leer: int = 0,
 ) -> ft.NavigationBar:
-    DESTINATIONS = {1: "/search", 2: "/chats", 3: "/profile"}
+    DESTINATIONS = {0: "/home", 1: "/search", 2: "/chats", 3: "/profile"}
 
     async def handle_change(e: ft.ControlEvent) -> None:
         index = e.control.selected_index
