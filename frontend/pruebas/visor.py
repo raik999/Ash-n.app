@@ -262,11 +262,7 @@ async def main(page: ft.Page) -> None:
             return
 
         if ruta == "/visor/fin":
-            page.views.clear()
-            page.views.append(
-                vista_informe(barra, piloto, actual["titulo"], actual["error"])
-            )
-            page.update()
+            mostrar_informe()
             return
 
         await enrutador(evento)
@@ -276,6 +272,13 @@ async def main(page: ft.Page) -> None:
             page.update()
 
     page.on_route_change = route_change
+
+    def mostrar_informe() -> None:
+        page.views.clear()
+        page.views.append(
+            vista_informe(barra, piloto, actual["titulo"], actual["error"])
+        )
+        page.update()
 
     def view_pop(evento: ft.ViewPopEvent) -> None:
         if len(page.views) > 1:
@@ -333,7 +336,14 @@ async def main(page: ft.Page) -> None:
             1.0,
         )
 
-        await page.push_route("/visor/fin")
+        completos = sum(1 for p in piloto.pasos if p.estado == "ok")
+        if actual["error"] is None:
+            print(f"\n  Recorrido completo: {completos} de {len(piloto.pasos)} pasos.\n")
+
+        try:
+            mostrar_informe()
+        except Exception as error:
+            print(f"\n  No se pudo mostrar el informe: {type(error).__name__}: {error}\n")
 
     print()
     print("  Visor de pruebas E2E de Ashün")

@@ -87,7 +87,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Ejecuta un recorrido de extremo a extremo de Ashun, sin pantalla."
     )
-    parser.add_argument("recorrido", help="onboarding | social | validaciones | chat | moderacion")
+    parser.add_argument("recorrido", help="onboarding | social | validaciones | inicio | chat")
     parser.add_argument(
         "--url",
         default=None,
