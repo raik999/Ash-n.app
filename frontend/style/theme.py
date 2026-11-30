@@ -122,9 +122,9 @@ class Sizes:
     AVATAR_LARGE = 110
     AVATAR_PROFILE = 78
 
-    NAV_BAR_HEIGHT = 80
+    NAV_BAR_HEIGHT = 64
 
-    NAV_ICON_BOTTOM = 12
+    NAV_SEPARACION = 10
 
 def sombra_suave(elevada: bool = False) -> ft.BoxShadow:
     return ft.BoxShadow(
@@ -183,9 +183,9 @@ def app_theme(ligero: bool = False) -> ft.Theme:
         system_overlay_style=ft.SystemOverlayStyle(
             status_bar_color=ft.Colors.TRANSPARENT,
             status_bar_icon_brightness=ft.Brightness.DARK,
-            system_navigation_bar_color=Colors.PEACH_SOFT,
+            system_navigation_bar_color=Colors.BACKGROUND,
             system_navigation_bar_icon_brightness=ft.Brightness.DARK,
-            system_navigation_bar_divider_color=Colors.PEACH_SOFT,
+            system_navigation_bar_divider_color=Colors.BACKGROUND,
             enforce_system_navigation_bar_contrast=False,
         ),
         navigation_bar_theme=ft.NavigationBarTheme(
