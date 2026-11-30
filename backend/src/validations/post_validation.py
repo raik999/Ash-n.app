@@ -21,12 +21,13 @@ class PostFileResponse(BaseModel):
     @computed_field
     @property
     def aspect_ratio(self) -> float | None:
-        if self.kind != "image":
-            return None
-
         from services.storage_service import proporcion_de_imagen
 
-        return proporcion_de_imagen(self.url)
+        if self.kind == "image":
+            return proporcion_de_imagen(self.url)
+        if self.kind == "video":
+            return proporcion_de_imagen(self.thumb_url)
+        return None
 
     model_config = ConfigDict(from_attributes=True)
 
