@@ -27,6 +27,7 @@ def init_database() -> None:
     from entities.base import Base
     from entities.chat import Chat
     from entities.message import Message
+    from entities.popularity import PopularityAward, TagPairScore, TagScore, TagVisit
     from entities.portfolio import Portfolio, portfolio_posts
     from entities.post import Post
     from entities.post_comment import PostComment
@@ -34,7 +35,9 @@ def init_database() -> None:
     from entities.post_like import PostLike
     from entities.report import Report
     from entities.search_history import SearchHistory
+    from entities.seen_post import SeenPost
     from entities.tag import Tag
     from entities.user import User
+    from entities.user_affinity import UserAffinity
 
     Base.metadata.create_all(bind=engine)
