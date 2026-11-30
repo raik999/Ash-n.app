@@ -9,6 +9,8 @@ from services.api_client import api
 from style.responsive import pantalla
 from style.theme import Colors, Radius, TextSizes
 
+PROPORCION_MIN = 0.8
+PROPORCION_MAX = 1.91
 KIND_IMAGE = "image"
 KIND_VIDEO = "video"
 KIND_AUDIO = "audio"
@@ -129,7 +131,7 @@ def grid_cell(post: dict[str, Any], on_click) -> ft.Container:
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
         on_click=on_click,
         ink=True,
-        content=ft.Stack(controls=capas, expand=True),
+        content=ft.Stack(controls=capas, expand=True, fit=ft.StackFit.EXPAND),
     )
 
 def new_post_cell(on_click) -> ft.Container:
@@ -142,7 +144,7 @@ def new_post_cell(on_click) -> ft.Container:
         content=ft.Icon(ft.Icons.ADD, size=44, color=Colors.TEXT_PRIMARY),
     )
 
-def audio_player(url: str) -> ft.Control:
+def audio_player(src: str, texto: str = "Cancion") -> ft.Control:
     estado = {"sonando": False, "empezado": False}
 
     boton = ft.IconButton(
@@ -162,7 +164,7 @@ def audio_player(url: str) -> ft.Control:
             except Exception:
                 pass
 
-    audio = fa.Audio(src=api.absolute_url(url), autoplay=False, on_state_change=on_state_change)
+    audio = fa.Audio(src=src, autoplay=False, on_state_change=on_state_change)
 
     async def alternar(e) -> None:
         if estado["sonando"]:
@@ -193,7 +195,7 @@ def audio_player(url: str) -> ft.Control:
             controls=[
                 ft.Icon(ft.Icons.MUSIC_NOTE, size=44, color="#FFFFFF88"),
                 boton,
-                ft.Text("Cancion", size=TextSizes.SMALL, color=Colors.TEXT_ON_DARK),
+                ft.Text(texto, size=TextSizes.SMALL, color=Colors.TEXT_ON_DARK),
             ],
         ),
     )
@@ -224,27 +226,26 @@ def media_item(archivo: dict[str, Any]) -> ft.Control:
     url = archivo["url"] if es_local else api.absolute_url(archivo["url"])
     kind = archivo.get("kind")
 
-    if es_local and kind == KIND_VIDEO:
-        return _tarjeta(ft.Icons.PLAY_CIRCLE_OUTLINE, "Video listo para subir", Colors.MEDIA_VIDEO, False)
-    if es_local and kind == KIND_AUDIO:
-        return _tarjeta(ft.Icons.MUSIC_NOTE, "Cancion lista para subir", Colors.MEDIA_AUDIO, False)
-
     if kind == KIND_VIDEO:
-        return fv.Video(
-            playlist=[fv.VideoMedia(resource=url)],
-            autoplay=False,
-            controls=True,
-            muted=False,
-            fit=ft.BoxFit.CONTAIN,
+        return ft.Container(
+            bgcolor=ft.Colors.BLACK,
             expand=True,
+            content=fv.Video(
+                playlist=[fv.VideoMedia(resource=url)],
+                autoplay=False,
+                muted=False,
+                fit=ft.BoxFit.CONTAIN,
+                fill_color=ft.Colors.BLACK,
+                expand=True,
+            ),
         )
 
     if kind == KIND_AUDIO:
-        return audio_player(archivo["url"])
+        return audio_player(url, "Cancion lista para subir" if es_local else "Cancion")
 
     return ft.Image(
         src=url,
-        fit=ft.BoxFit.CONTAIN,
+        fit=ft.BoxFit.COVER,
         expand=True,
         cache_width=pantalla().pixeles_para(int(pantalla().ancho)),
         error_content=ft.Container(
@@ -254,9 +255,28 @@ def media_item(archivo: dict[str, Any]) -> ft.Control:
         ),
     )
 
-def media_carousel(archivos: list[dict[str, Any]], alto: int = 300) -> ft.Control:
+def alto_para(archivos: list[dict[str, Any]], ancho: float, respaldo: int) -> int:
+    if not archivos:
+        return respaldo
+
+    proporcion = archivos[0].get("aspect_ratio")
+    if archivos[0].get("kind") != KIND_IMAGE or not proporcion:
+        return respaldo
+
+    proporcion = min(max(float(proporcion), PROPORCION_MIN), PROPORCION_MAX)
+    return round(ancho / proporcion)
+
+def media_carousel(
+    archivos: list[dict[str, Any]],
+    alto: int = 300,
+    *,
+    inicial: int = 0,
+    al_cambiar=None,
+) -> ft.Control:
     if not archivos:
         return ft.Container(height=0)
+
+    inicial = min(max(inicial, 0), len(archivos) - 1)
 
     puntos = ft.Row(alignment=ft.MainAxisAlignment.CENTER, spacing=6, controls=[])
 
@@ -271,18 +291,24 @@ def media_carousel(archivos: list[dict[str, Any]], alto: int = 300) -> ft.Contro
             for i in range(len(archivos))
         ]
 
-    pintar_puntos(0)
+    pintar_puntos(inicial)
 
     def on_change(e) -> None:
-        pintar_puntos(e.control.selected_index or 0)
+        try:
+            actual = int(e.data)
+        except (TypeError, ValueError):
+            actual = e.control.selected_index or 0
+        pintar_puntos(actual)
         try:
             puntos.update()
         except Exception:
             pass
+        if al_cambiar is not None:
+            al_cambiar(actual)
 
     vista = ft.PageView(
         controls=[media_item(a) for a in archivos],
-        selected_index=0,
+        selected_index=inicial,
         on_change=on_change,
         expand=True,
     )
