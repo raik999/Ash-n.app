@@ -16,6 +16,7 @@ from pages import (
     chat_settings_page,
     chats_page,
     comments_page,
+    forgot_password_page,
     home_page,
     login_page,
     notifications_page,
@@ -46,6 +47,7 @@ FONTS = {
 }
 
 RUTAS_RAIZ = {"/login", "/home", "/profile", "/search", "/chats"}
+
 LIMITE_DE_PILA = 20
 
 def apilar(page: ft.Page, vista: ft.View) -> None:
@@ -142,6 +144,7 @@ async def main(page: ft.Page) -> None:
         routes = {
             "/login": lambda: login_page.view(page, state),
             "/register": lambda: register_page.view(page, state),
+            "/forgot-password": lambda: forgot_password_page.view(page, state),
             "/onboarding/birthdate": lambda: birthdate_page.view(page, state),
             "/onboarding/tags": lambda: tags_page.view(page, state, "/onboarding/avatar"),
             "/onboarding/avatar": lambda: avatar_page.view(page, state, "/profile"),
@@ -161,7 +164,7 @@ async def main(page: ft.Page) -> None:
             "/post/new": lambda: post_editor_page.view(page, state),
         }
 
-        public_routes = {"/login", "/register"}
+        public_routes = {"/login", "/register", "/forgot-password"}
         es_publica = (
             route in public_routes
             or route.startswith("/user/")
