@@ -4,7 +4,7 @@ import traceback
 import flet as ft
 
 from components.feedback import show_error
-from components.layout import asegurar_zona
+from components.layout import asegurar_zona, volver_atras
 from context.app_state import AppState
 from pages import (
     account_page,
@@ -46,6 +46,8 @@ FONTS = {
 
 RUTAS_RAIZ = {"/login", "/home", "/profile", "/search", "/chats"}
 
+LIMITE_DE_PILA = 20
+
 def apilar(page: ft.Page, vista: ft.View) -> None:
     asegurar_zona(vista)
 
@@ -53,12 +55,16 @@ def apilar(page: ft.Page, vista: ft.View) -> None:
 
     if ruta in RUTAS_RAIZ:
         page.views.clear()
-    else:
-        rutas = [v.route for v in page.views]
-        if ruta in rutas:
-            del page.views[rutas.index(ruta) :]
+    elif page.views and page.views[-1].route == ruta:
+        page.views.pop()
+    elif len(page.views) >= 2 and page.views[-2].route == ruta:
+        del page.views[-2:]
 
     page.views.append(vista)
+
+    while len(page.views) > LIMITE_DE_PILA:
+        del page.views[1]
+
     page.update()
 
 def _vista_de_error(route: str, error: Exception) -> ft.View:
@@ -263,9 +269,7 @@ async def main(page: ft.Page) -> None:
         if len(page.views) <= 1:
             return
 
-        page.views.pop()
-        anterior = page.views[-1]
-        await page.push_route(anterior.route)
+        await volver_atras(page, "/home")
 
     page.on_route_change = route_change
     page.on_view_pop = view_pop
