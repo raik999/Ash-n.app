@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from datetime import datetime, timezone
 from typing import Any
 
@@ -7,7 +6,7 @@ import flet as ft
 
 from components.feedback import avatar_view, foto_de, show_error
 from components.compose_bar import barra_de_escritura, vaciar
-from components.layout import safe_update
+from components.layout import safe_update, salir_de, volver_atras
 from components.settings_row import boton_barra, screen_header
 from context.app_state import AppState
 from services import chat_service
@@ -75,7 +74,7 @@ async def view(page: ft.Page, state: AppState, chat_id: int) -> ft.View:
     otro = chat["other"]
 
     async def volver(e) -> None:
-        await page.push_route("/chats")
+        await volver_atras(page, "/chats")
 
     async def ir_al_perfil(e) -> None:
         await page.push_route(f"/user/{otro['username']}")
@@ -208,7 +207,7 @@ async def view(page: ft.Page, state: AppState, chat_id: int) -> ft.View:
                 return
 
             show_error(page, "El otro usuario elimino este chat")
-            await page.push_route("/chats")
+            await salir_de(page, f"/chat/{chat_id}", "/chats")
 
     state.vivo.suscribir("chat", al_recibir)
 
