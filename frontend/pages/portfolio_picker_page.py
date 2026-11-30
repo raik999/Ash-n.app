@@ -6,7 +6,7 @@ import flet as ft
 
 from components.buttons import loading_button
 from components.feedback import show_error, show_success
-from components.layout import estado_vacio, safe_update
+from components.layout import estado_vacio, safe_update, volver_a, volver_atras
 from components.post_media import grid_cell
 from components.profile_scroll import grilla_fija
 from components.settings_row import screen_header
@@ -115,7 +115,7 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
         if candado is not None:
             capas.append(ft.Container(content=candado, left=4, top=4))
 
-        return ft.Stack(controls=capas)
+        return ft.Stack(controls=capas, fit=ft.StackFit.EXPAND)
 
     RELLENO = Space.XS
 
@@ -144,12 +144,12 @@ async def view(page: ft.Page, state: AppState, portfolio_id: int) -> ft.View:
             cambiar_estado(False)
 
         show_success(page, "Portafolio actualizado")
-        await page.push_route(f"/portfolio/{portfolio_id}")
+        await volver_a(page, f"/portfolio/{portfolio_id}")
 
     boton, cambiar_estado = loading_button("Guardar", guardar)
 
     async def volver(e) -> None:
-        await page.push_route(f"/portfolio/{portfolio_id}")
+        await volver_atras(page, f"/portfolio/{portfolio_id}")
 
     return ft.View(
         route=ruta,
