@@ -52,7 +52,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
             route=f"/user/{username}",
             padding=0,
             bgcolor=Colors.BACKGROUND,
-            navigation_bar=bottom_nav(page, selected=1),
+            navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
             controls=[
                 ft.Column(
                     expand=True,
@@ -312,7 +312,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=1, sin_leer=state.chats_sin_leer),
+        navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
         controls=[
             perfil_desplazable(
                 encabezado=bloque_superior,
