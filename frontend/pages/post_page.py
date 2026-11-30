@@ -5,11 +5,12 @@ import flet as ft
 
 from components.feedback import avatar_view, foto_de, show_error
 from components.layout import bottom_nav, safe_update, volver_atras
-from components.post_media import media_carousel, text_panel
+from components.post_media import alto_para, media_carousel, text_panel
 from components.tag_chip import display_chip
 from context.app_state import AppState
 from services import post_service
 from services.api_client import ApiError, api
+from style.responsive import pantalla
 from style.theme import Colors, Fonts, Sizes, TextSizes
 
 async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
@@ -18,6 +19,9 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
     try:
         publicacion: dict[str, Any] = await post_service.get_post(post_id)
     except ApiError as error:
+        async def salir(e) -> None:
+            await volver_atras(page, "/home")
+
         return ft.View(
             route=ruta,
             padding=0,
@@ -32,7 +36,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
                                 icon=ft.Icons.ARROW_BACK_IOS_NEW,
                                 icon_size=20,
                                 icon_color=Colors.TEXT_PRIMARY,
-                                on_click=lambda e: None,
+                                on_click=salir,
                             ),
                         ),
                         ft.Container(
@@ -176,7 +180,9 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
     )
 
     if archivos:
-        cuerpo.append(media_carousel(archivos, alto=330))
+        cuerpo.append(
+            media_carousel(archivos, alto=alto_para(archivos, pantalla().ancho, 330))
+        )
     elif descripcion:
         cuerpo.append(text_panel(descripcion, alto=240))
 
@@ -249,7 +255,7 @@ async def view(page: ft.Page, state: AppState, post_id: int) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=3),
+        navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
         controls=[
             ft.Column(
                 spacing=0,
