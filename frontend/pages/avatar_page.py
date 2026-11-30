@@ -9,7 +9,7 @@ import flet as ft
 from components.brand_header import brand_header, screen_title
 from components.buttons import link_button, loading_button
 from components.feedback import avatar_view, show_error, show_success
-from components.layout import full_width, screen, vspace
+from components.layout import full_width, screen, volver_a, vspace
 from context.app_state import AppState
 from services import user_service
 from services.api_client import ApiError
@@ -67,7 +67,7 @@ async def view(page: ft.Page, state: AppState, next_route: str = "/profile") -> 
         path = pending["path"]
 
         if not path:
-            await page.push_route(next_route)
+            await volver_a(page, next_route)
             return
 
         set_loading(True)
@@ -88,7 +88,7 @@ async def view(page: ft.Page, state: AppState, next_route: str = "/profile") -> 
                 state.user["avatar_url"] = result["avatar_url"]
 
             show_success(page, "Foto de perfil actualizada")
-            await page.push_route(next_route)
+            await volver_a(page, next_route)
 
         except FileNotFoundError:
             show_error(page, "No se encontro el archivo, vuelve a elegirlo")
@@ -98,7 +98,7 @@ async def view(page: ft.Page, state: AppState, next_route: str = "/profile") -> 
             set_loading(False)
 
     async def do_skip(e: ft.ControlEvent) -> None:
-        await page.push_route(next_route)
+        await volver_a(page, next_route)
 
     done_button, set_loading = loading_button("Listo", do_save)
 

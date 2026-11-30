@@ -4,7 +4,7 @@ import flet as ft
 
 from components.feedback import avatar_view, confirm_dialog, show_error, show_success
 from components.fields import underline_field
-from components.layout import bottom_nav
+from components.layout import bottom_nav, volver_atras
 from components.settings_row import screen_header, section_title, settings_row
 from context.app_state import AppState
 from services import user_service
@@ -20,7 +20,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     user = state.user
 
     async def go_back(e: ft.ControlEvent) -> None:
-        await page.push_route("/settings")
+        await volver_atras(page, "/settings")
 
     async def go_to_avatar(e: ft.ControlEvent) -> None:
         await page.push_route("/settings/account/avatar")
@@ -258,7 +258,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=3),
+        navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
         controls=[
             ft.Column(
                 spacing=0,
