@@ -3,14 +3,6 @@ from __future__ import annotations
 import flet as ft
 
 from components.feedback import show_success
-from components.layout import bottom_nav
-from components.settings_row import screen_header, section_title, settings_row
-from context.app_state import AppState
-from __future__ import annotations
-
-import flet as ft
-
-from components.feedback import show_success
 from components.layout import bottom_nav, volver_atras
 from components.settings_row import screen_header, section_title, settings_row
 from context.app_state import AppState

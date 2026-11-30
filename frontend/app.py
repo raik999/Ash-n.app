@@ -45,7 +45,6 @@ FONTS = {
 }
 
 RUTAS_RAIZ = {"/login", "/home", "/profile", "/search", "/chats"}
-
 LIMITE_DE_PILA = 20
 
 def apilar(page: ft.Page, vista: ft.View) -> None:
