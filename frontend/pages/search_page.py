@@ -100,7 +100,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
             column.controls.append(
                 ft.Container(
                     height=heights[(index // 2) % len(heights)],
-                    bgcolor=BLOCK_COLORS[index % len(BLOCK_COLORS)],
+                    bgcolor=tag.get("color") or BLOCK_COLORS[index % len(BLOCK_COLORS)],
                     border_radius=Radius.MD,
                     alignment=ft.Alignment.CENTER,
                     ink=True,
@@ -341,7 +341,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=1),
+        navigation_bar=bottom_nav(page, selected=1, sin_leer=state.chats_sin_leer),
         controls=[
             ft.Column(
                 spacing=0,
