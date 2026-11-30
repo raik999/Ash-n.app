@@ -72,8 +72,8 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     async def go_to_register(e: ft.ControlEvent) -> None:
         await page.push_route("/register")
 
-    def forgot_password(e: ft.ControlEvent) -> None:
-        show_error(page, "La recuperacion de contraseña aun no esta disponible")
+    async def forgot_password(e: ft.ControlEvent) -> None:
+        await page.push_route("/forgot-password")
 
     enlace_olvide = ft.Container(
         content=link_button(
