@@ -5,6 +5,7 @@ import flet as ft
 
 from components.feedback import show_error
 from components.layout import asegurar_zona, volver_atras
+from components.post_media import detener_reproductores
 from context.app_state import AppState
 from pages import (
     account_page,
@@ -133,6 +134,8 @@ async def main(page: ft.Page) -> None:
         route = page.route
 
         state.vivo.limpiar_pantalla()
+
+        await detener_reproductores()
 
         responsive.medir(page)
 
