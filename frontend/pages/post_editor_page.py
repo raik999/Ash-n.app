@@ -9,7 +9,7 @@ import flet as ft
 
 from components.buttons import loading_button
 from components.feedback import show_error, show_success
-from components.layout import safe_update, vspace
+from components.layout import safe_update, volver_a, volver_atras, vspace
 from components.post_media import kind_from_name, media_carousel
 from components.tag_chip import selectable_chip
 from context.app_state import AppState
@@ -19,7 +19,6 @@ from style.responsive import pantalla
 from style.theme import Colors, Sizes, TextSizes
 
 MAX_ARCHIVOS = 10
-
 MIN_DESCRIPCION = 10
 
 async def view(
@@ -112,9 +111,14 @@ async def view(
         vivos = [f for f in datos["existentes"] if f["id"] not in datos["a_borrar"]]
         return vivos + datos["nuevos"]
 
+    def al_deslizar(indice: int) -> None:
+        datos["indice"] = indice
+
     def pintar_media() -> None:
         visibles = archivos_visibles()
         contador.value = f"{len(visibles)} de {MAX_ARCHIVOS} archivos"
+
+        datos["indice"] = min(datos["indice"], max(len(visibles) - 1, 0))
 
         if not visibles:
             media_box.content = ft.Container(
@@ -127,12 +131,17 @@ async def view(
             media_box.content = ft.Stack(
                 expand=True,
                 controls=[
-                    media_carousel(visibles, alto=260),
+                    media_carousel(
+                        visibles,
+                        alto=260,
+                        inicial=datos["indice"],
+                        al_cambiar=al_deslizar,
+                    ),
                     ft.Container(
                         right=8,
                         top=8,
                         content=boton_flotante(
-                            ft.Icons.CLOSE, "Quitar el primer archivo", quitar_primero
+                            ft.Icons.CLOSE, "Quitar este archivo", quitar_actual
                         ),
                     ),
                     ft.Container(
@@ -188,6 +197,8 @@ async def view(
             show_error(page, f"Solo caben {libres} archivo(s) mas")
             elegidos = elegidos[:libres]
 
+        primero_nuevo = len(archivos_visibles())
+
         for archivo in elegidos:
             if not archivo.path:
                 show_error(
@@ -214,18 +225,19 @@ async def view(
                 }
             )
 
+        datos["indice"] = primero_nuevo
         pintar_media()
 
-    def quitar_primero(e) -> None:
+    def quitar_actual(e) -> None:
         visibles = archivos_visibles()
         if not visibles:
             return
 
-        primero = visibles[0]
-        if "id" in primero:
-            datos["a_borrar"].append(primero["id"])
+        actual = visibles[min(datos["indice"], len(visibles) - 1)]
+        if "id" in actual:
+            datos["a_borrar"].append(actual["id"])
         else:
-            datos["nuevos"].remove(primero)
+            datos["nuevos"].remove(actual)
 
         pintar_media()
 
@@ -270,7 +282,7 @@ async def view(
                 await subir_pendientes(post_id)
 
                 show_success(page, "Publicacion actualizada")
-                await page.push_route(f"/post/{post_id}")
+                await volver_a(page, f"/post/{post_id}")
 
         except ApiError as error:
             show_error(page, error.message)
@@ -289,10 +301,7 @@ async def view(
         datos["nuevos"] = []
 
     async def volver(e) -> None:
-        if post_id is None:
-            await page.push_route("/profile")
-        else:
-            await page.push_route(f"/post/{post_id}")
+        await volver_atras(page, "/profile" if post_id is None else f"/post/{post_id}")
 
     boton_guardar, set_loading = loading_button("Publicar", guardar)
 
@@ -335,11 +344,11 @@ async def view(
                             spacing=12,
                             scroll=ft.ScrollMode.AUTO,
                             controls=[
+                                titulo_field,
                                 media_box,
                                 contador,
                                 chips_row,
                                 vspace(2),
-                                titulo_field,
                                 descripcion_field,
                                 vspace(6),
                                 boton_guardar,
