@@ -118,6 +118,22 @@ def aviso_de_reporte(
         f"{FIRMA}",
     )
 
+def contrasena_provisional(nombre: str, usuario: str, contrasena: str) -> tuple[str, str]:
+    return (
+        "Tu contraseña provisional de Ashün",
+        f"Hola {nombre}:\n\n"
+        "Pediste recuperar el acceso a tu cuenta de Ashün "
+        f"(usuario @{usuario}). Tu nueva contraseña provisional es:\n\n"
+        f"    {contrasena}\n\n"
+        "Desde ahora es tu contraseña para iniciar sesión, y la anterior ya no "
+        "funciona. Te recomendamos cambiarla por una que recuerdes: en tu "
+        "perfil entra a Configuración, toca tu nombre de usuario y luego la "
+        "fila de la contraseña.\n\n"
+        "Si no fuiste tú quien la pidió, entra con esta contraseña y cámbiala "
+        "de inmediato."
+        f"{FIRMA}",
+    )
+
 def aviso_de_cuenta_eliminada(nombre: str) -> tuple[str, str]:
     return (
         "Tu cuenta de Ashun fue eliminada",
