@@ -10,7 +10,7 @@ import flet as ft
 from components.buttons import loading_button
 from components.feedback import show_error, show_success
 from components.layout import safe_update, volver_a, volver_atras, vspace
-from components.post_media import kind_from_name, media_carousel
+from components.post_media import kind_from_name, media_carousel, pausar, tomar_reproductores
 from components.tag_chip import selectable_chip
 from context.app_state import AppState
 from services import post_service
@@ -115,6 +115,10 @@ async def view(
         datos["indice"] = indice
 
     def pintar_media() -> None:
+        viejos = tomar_reproductores()
+        if viejos:
+            page.run_task(pausar, viejos)
+
         visibles = archivos_visibles()
         contador.value = f"{len(visibles)} de {MAX_ARCHIVOS} archivos"
 
