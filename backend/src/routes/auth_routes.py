@@ -4,11 +4,16 @@ from config.database import get_db
 from controller import auth_controller
 from entities.user import User
 from middleware.auth_middleware import get_current_user
-from validations.auth_validation import LoginRequest, RegisterRequest, TokenResponse
+from validations.auth_validation import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    MessageResponse,
+    RegisterRequest,
+    TokenResponse,
+)
 from validations.user_validation import UserResponse
 
 router = APIRouter(prefix="/api/auth", tags=["Autenticacion"])
-
 
 @router.post(
     "/register",
@@ -22,7 +27,6 @@ def register(
 ) -> TokenResponse:
     return auth_controller.register(db, payload)
 
-
 @router.post(
     "/login",
     response_model=TokenResponse,
@@ -34,6 +38,16 @@ def login(
 ) -> TokenResponse:
     return auth_controller.login(db, payload)
 
+@router.post(
+    "/forgot-password",
+    response_model=MessageResponse,
+    summary="Enviar una contrasena provisional al correo de la cuenta",
+)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    return auth_controller.forgot_password(db, payload)
 
 @router.get(
     "/me",
