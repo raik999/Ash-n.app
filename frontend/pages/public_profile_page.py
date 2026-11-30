@@ -4,8 +4,8 @@ from typing import Any
 
 import flet as ft
 
-from components.feedback import avatar_view, foto_de, show_error
-from components.layout import bottom_nav, estado_vacio
+from components.feedback import avatar_view, foto_de, show_error, show_success
+from components.layout import bottom_nav, estado_vacio, safe_update, volver_atras
 from components.portfolio_card import tarjeta_de_portafolio
 from components.profile_scroll import grilla_fija, perfil_desplazable
 from components.post_media import grid_cell
@@ -22,7 +22,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
         return ft.View(route=f"/user/{username}", controls=[])
 
     async def go_back(e: ft.ControlEvent) -> None:
-        await page.push_route("/search")
+        await volver_atras(page, "/search")
 
     async def abrir_chat(e: ft.ControlEvent) -> None:
         from services import chat_service
@@ -83,6 +83,62 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
     async def ir_a_opciones(e) -> None:
         await page.push_route(f"/user/{username}/settings")
 
+    agrado = {"activo": False}
+    try:
+        agrado["activo"] = bool(
+            (await user_service.estado_agrado(username)).get("de_tu_agrado")
+        )
+    except ApiError:
+        pass
+
+    icono_agrado = ft.Icon(ft.Icons.FAVORITE_BORDER, size=22)
+
+    boton_agrado = ft.Container(
+        content=icono_agrado,
+        bgcolor=Colors.BRAND_DARK,
+        width=78,
+        height=38,
+        border_radius=19,
+        alignment=ft.Alignment.CENTER,
+        ink=True,
+    )
+
+    def pintar_agrado() -> None:
+        if agrado["activo"]:
+            icono_agrado.icon = ft.Icons.FAVORITE
+            icono_agrado.color = Colors.BRAND_RED
+            boton_agrado.tooltip = f"Quitar a {username} de tu agrado"
+        else:
+            icono_agrado.icon = ft.Icons.FAVORITE_BORDER
+            icono_agrado.color = Colors.TEXT_ON_DARK
+            boton_agrado.tooltip = f"Marcar a {username} como usuario de tu agrado"
+
+    async def alternar_agrado(e) -> None:
+        try:
+            if agrado["activo"]:
+                respuesta = await user_service.quitar_agrado(username)
+            else:
+                respuesta = await user_service.marcar_agrado(username)
+        except ApiError as error:
+            show_error(page, error.message)
+            return
+
+        agrado["activo"] = bool(respuesta.get("de_tu_agrado"))
+        pintar_agrado()
+        safe_update(boton_agrado)
+
+        state.feeds.pop("/home", None)
+
+        show_success(
+            page,
+            f"@{username} ahora es de tu agrado"
+            if agrado["activo"]
+            else f"@{username} ya no es de tu agrado",
+        )
+
+    boton_agrado.on_click = alternar_agrado
+    pintar_agrado()
+
     header = ft.Container(
         bgcolor=Colors.SURFACE,
         height=250,
@@ -129,20 +185,7 @@ async def view(page: ft.Page, state: AppState, username: str) -> ft.View:
                         tight=True,
                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         controls=[
-                            ft.Container(
-                                content=ft.Icon(
-                                    ft.Icons.FAVORITE,
-                                    size=22,
-                                    color=Colors.TEXT_ON_DARK,
-                                ),
-                                bgcolor=Colors.BRAND_DARK,
-                                width=78,
-                                height=38,
-                                border_radius=19,
-                                alignment=ft.Alignment.CENTER,
-                                on_click=None,
-                                tooltip="Seguir (proximamente)",
-                            ),
+                            boton_agrado,
                             ft.Container(
                                 content=ft.Icon(
                                     ft.Icons.MARK_UNREAD_CHAT_ALT,
