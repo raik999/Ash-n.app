@@ -14,12 +14,9 @@ from style.responsive import pantalla
 from style.theme import Colors, Fonts, Radius, Sizes, Space, TextSizes
 
 PROPORCIONES = (1.25, 1.0, 1.4, 1.1, 1.3, 0.95)
-
 ALTO_MIN_FOTO = 0.7
 ALTO_MAX_FOTO = 1.6
-
 ALTO_PIE = 30
-
 DISTANCIA_PARA_CARGAR = 400
 
 Cargador = Callable[[], Awaitable[dict[str, Any]]]
@@ -120,7 +117,7 @@ class Feed:
         vista = post.get("preview") or {}
         forma = vista.get("aspect_ratio")
 
-        if vista.get("kind") == "image" and forma:
+        if vista.get("kind") in ("image", "video") and forma:
             multiplo = min(max(1 / float(forma), ALTO_MIN_FOTO), ALTO_MAX_FOTO)
         else:
             multiplo = PROPORCIONES[self.contador % len(PROPORCIONES)]
