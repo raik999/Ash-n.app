@@ -84,23 +84,27 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         ),
     )
 
-    if pantalla().angosta:
-        fila_recordarme: ft.Control = ft.Column(
-            spacing=0,
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            controls=[remember_checkbox, enlace_olvide],
-        )
-    else:
-        fila_recordarme = ft.Row(
+    medidas = pantalla()
+    ancho_disponible = min(medidas.ancho, Sizes.CONTENT_MAX_WIDTH) - medidas.padding * 2
+    ancho_formulario = min(ancho_disponible, max(260, ancho_disponible * 0.86))
+
+    ancho_necesario = 360
+    if ancho_formulario >= ancho_necesario:
+        fila_recordarme: ft.Control = ft.Row(
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=Space.XS,
             controls=[remember_checkbox, enlace_olvide],
         )
-
-    medidas = pantalla()
-    ancho_disponible = min(medidas.ancho, Sizes.CONTENT_MAX_WIDTH) - medidas.padding * 2
-    ancho_formulario = min(ancho_disponible, max(260, ancho_disponible * 0.86))
+    else:
+        fila_recordarme = ft.Column(
+            spacing=0,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            controls=[
+                ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[remember_checkbox]),
+                ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[enlace_olvide]),
+            ],
+        )
 
     formulario = ft.Row(
         alignment=ft.MainAxisAlignment.CENTER,
