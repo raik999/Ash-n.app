@@ -1,20 +1,18 @@
 from __future__ import annotations
-
 from datetime import datetime, timezone
 from typing import Any
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
 from entities.post import Post
 from entities.post_comment import PostComment
 from entities.post_like import PostLike
 from entities.user import User
+from entities.user_affinity import UserAffinity
 
 MAX_NOTIFICACIONES = 50
-
 TIPO_LIKE = "like"
 TIPO_COMENTARIO = "comment"
+TIPO_AGRADO = "agrado"
 
 def _vista_previa(post: Post) -> str | None:
     texto = (post.description or post.title or "").strip()
@@ -34,9 +32,6 @@ def list_notifications(db: Session, user: User) -> tuple[list[dict[str, Any]], i
         post.id: post
         for post in db.scalars(select(Post).where(Post.user_id == user.id)).all()
     }
-
-    if not mis_posts:
-        return [], 0
 
     ids = list(mis_posts)
     visto = _aware(user.notifications_seen_at)
@@ -82,6 +77,22 @@ def list_notifications(db: Session, user: User) -> tuple[list[dict[str, Any]], i
                 "user": autor,
                 "post_id": comentario.post_id,
                 "post_preview": _vista_previa(mis_posts[comentario.post_id]),
+                "created_at": cuando,
+                "is_new": visto is None or (cuando is not None and cuando > visto),
+            }
+        )
+
+    for agrado in db.scalars(
+        select(UserAffinity).where(UserAffinity.target_id == user.id)
+    ).all():
+        cuando = _aware(agrado.created_at)
+        elementos.append(
+            {
+                "id": f"agrado-{agrado.user_id}",
+                "kind": TIPO_AGRADO,
+                "user": agrado.user,
+                "post_id": None,
+                "post_preview": None,
                 "created_at": cuando,
                 "is_new": visto is None or (cuando is not None and cuando > visto),
             }
