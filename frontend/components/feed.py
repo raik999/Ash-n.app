@@ -15,6 +15,9 @@ from style.theme import Colors, Fonts, Radius, Sizes, Space, TextSizes
 
 PROPORCIONES = (1.25, 1.0, 1.4, 1.1, 1.3, 0.95)
 
+ALTO_MIN_FOTO = 0.7
+ALTO_MAX_FOTO = 1.6
+
 ALTO_PIE = 30
 
 DISTANCIA_PARA_CARGAR = 400
@@ -113,10 +116,20 @@ class Feed:
             ),
         )
 
+    def _alto_de(self, post: dict[str, Any]) -> int:
+        vista = post.get("preview") or {}
+        forma = vista.get("aspect_ratio")
+
+        if vista.get("kind") == "image" and forma:
+            multiplo = min(max(1 / float(forma), ALTO_MIN_FOTO), ALTO_MAX_FOTO)
+        else:
+            multiplo = PROPORCIONES[self.contador % len(PROPORCIONES)]
+            self.contador += 1
+
+        return round(self.ancho_columna * multiplo)
+
     def _celda(self, post: dict[str, Any]) -> tuple[ft.Control, float]:
-        proporcion = PROPORCIONES[self.contador % len(PROPORCIONES)]
-        self.contador += 1
-        alto = round(self.ancho_columna * proporcion)
+        alto = self._alto_de(post)
 
         autor = post.get("author") or {}
         usuario = autor.get("username", "")
@@ -260,6 +273,9 @@ class Feed:
         otra._nuevo_bloque()
         otra._pintar(list(self.historial))
         return otra
+
+    def olvidar(self, post_id: int) -> None:
+        self.historial = [item for item in self.historial if item["id"] != post_id]
 
     async def _ver_mas(self, e: ft.ControlEvent) -> None:
         await self.cargar_mas()
