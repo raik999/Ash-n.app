@@ -256,6 +256,10 @@ def add_like(db: Session, user: User, post_id: int) -> int:
     except IntegrityError:
         db.rollback()
 
+    from services import popularity_service
+
+    popularity_service.registrar_like(db, user, post)
+
     return count_likes(db, post.id)
 
 def remove_like(db: Session, user: User, post_id: int) -> int:
