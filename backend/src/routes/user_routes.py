@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy.orm import Session
 from config.database import get_db
 from controller import (
+    affinity_controller,
     portfolio_controller,
     post_controller,
     search_controller,
@@ -10,6 +11,7 @@ from controller import (
 from entities.user import User
 from middleware.auth_middleware import get_current_user, get_current_user_optional
 from validations.auth_validation import MessageResponse
+from validations.feed_validation import AgradoResponse
 from validations.post_validation import PostSummaryResponse
 from validations.search_validation import AddSearchRequest, SearchHistoryEntry
 from validations.portfolio_validation import PortfolioSummaryResponse
@@ -129,6 +131,53 @@ def clear_my_searches(
     db: Session = Depends(get_db),
 ) -> MessageResponse:
     return search_controller.clear_my_searches(db, current_user)
+
+@router.get(
+    "/me/agrados",
+    response_model=list[UserSummaryResponse],
+    summary="Los usuarios de mi agrado",
+)
+def list_my_affinities(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[UserSummaryResponse]:
+    return affinity_controller.listar(db, current_user)
+
+@router.get(
+    "/{username}/agrado",
+    response_model=AgradoResponse,
+    summary="Saber si un usuario es de mi agrado",
+)
+def get_affinity(
+    username: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AgradoResponse:
+    return affinity_controller.estado(db, current_user, username)
+
+@router.post(
+    "/{username}/agrado",
+    response_model=AgradoResponse,
+    summary="Marcar a un usuario como de mi agrado",
+)
+def add_affinity(
+    username: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AgradoResponse:
+    return affinity_controller.marcar(db, current_user, username)
+
+@router.delete(
+    "/{username}/agrado",
+    response_model=AgradoResponse,
+    summary="Quitar a un usuario de mi agrado",
+)
+def remove_affinity(
+    username: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AgradoResponse:
+    return affinity_controller.desmarcar(db, current_user, username)
 
 @router.get(
     "",
