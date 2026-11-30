@@ -53,7 +53,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
 
                 api.set_token(data["access_token"])
 
-            await page.push_route("/profile")
+            await page.push_route("/home")
 
         except ApiError as error:
             if error.field == "identifier":
