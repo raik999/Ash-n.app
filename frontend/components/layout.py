@@ -3,7 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from style.responsive import pantalla
-from style.theme import Colors, Radius, Sizes, Space, TextSizes, page_gradient
+from style.theme import Colors, Radius, Sizes, Space, TextSizes, page_gradient, sombra_suave
 
 MARCA_ZONA_SEGURA = "ashun.zona_segura"
 
@@ -190,7 +190,7 @@ def bottom_nav(
     selected: int | None = None,
     on_change=None,
     sin_leer: int = 0,
-) -> ft.NavigationBar:
+) -> ft.SafeArea:
     if selected is None:
         selected = seccion_actual(page)
 
@@ -208,10 +208,15 @@ def bottom_nav(
 
         await page.push_route(target)
 
-    def icono(nombre: str) -> ft.Container:
-        return ft.Container(
-            padding=ft.Padding.only(bottom=Sizes.NAV_ICON_BOTTOM),
-            content=ft.Icon(nombre, size=Sizes.ICON_LG, color=Colors.TEXT_PRIMARY),
+    def icono(nombre: str) -> ft.Icon:
+        return ft.Icon(nombre, size=Sizes.ICON_LG, color=Colors.TEXT_PRIMARY)
+
+    def destino(normal: str, marcado: str, nombre: str, badge=None) -> ft.NavigationBarDestination:
+        return ft.NavigationBarDestination(
+            icon=icono(normal),
+            selected_icon=icono(marcado),
+            label=nombre,
+            badge=badge,
         )
 
     def globito() -> ft.Badge | None:
@@ -223,23 +228,44 @@ def bottom_nav(
             text_color=Colors.TEXT_ON_DARK,
         )
 
-    return ft.NavigationBar(
+    barra = ft.NavigationBar(
         selected_index=selected,
-        bgcolor=Colors.PEACH_SOFT,
+        bgcolor=ft.Colors.TRANSPARENT,
         indicator_color=ft.Colors.TRANSPARENT,
+        elevation=0,
         label_behavior=ft.NavigationBarLabelBehavior.ALWAYS_HIDE,
         height=Sizes.NAV_BAR_HEIGHT,
         on_change=on_change or handle_change,
         destinations=[
-            ft.NavigationBarDestination(icono(ft.Icons.HOME_OUTLINED), label="Inicio"),
-            ft.NavigationBarDestination(icono(ft.Icons.SEARCH), label="Buscar"),
-            ft.NavigationBarDestination(
-                icono(ft.Icons.CHAT_BUBBLE_OUTLINE),
-                label="Mensajes",
+            destino(ft.Icons.HOME_OUTLINED, ft.Icons.HOME_ROUNDED, "Inicio"),
+            destino(ft.Icons.SEARCH, ft.Icons.SEARCH_ROUNDED, "Buscar"),
+            destino(
+                ft.Icons.CHAT_BUBBLE_OUTLINE,
+                ft.Icons.CHAT_BUBBLE_ROUNDED,
+                "Mensajes",
                 badge=globito(),
             ),
-            ft.NavigationBarDestination(icono(ft.Icons.PERSON_OUTLINE), label="Perfil"),
+            destino(ft.Icons.PERSON_OUTLINE, ft.Icons.PERSON_ROUNDED, "Perfil"),
         ],
+    )
+
+    fondo = ft.Container(
+        margin=ft.Margin.only(
+            left=Space.MD, right=Space.MD, top=Space.XXS, bottom=Sizes.NAV_SEPARACION
+        ),
+        bgcolor=Colors.PEACH_SOFT,
+        border_radius=Radius.LG + 4,
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+        shadow=None if pantalla().ligero else sombra_suave(elevada=True),
+        content=barra,
+    )
+
+    return ft.SafeArea(
+        content=fondo,
+        avoid_intrusions_top=False,
+        avoid_intrusions_left=True,
+        avoid_intrusions_right=True,
+        avoid_intrusions_bottom=True,
     )
 
 def tarjeta(
