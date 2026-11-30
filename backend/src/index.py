@@ -11,6 +11,7 @@ from routes import (
     admin_routes,
     auth_routes,
     chat_routes,
+    feed_routes,
     notification_routes,
     portfolio_routes,
     post_routes,
@@ -81,6 +82,7 @@ app.include_router(post_routes.router)
 app.include_router(portfolio_routes.router)
 app.include_router(chat_routes.router)
 app.include_router(notification_routes.router)
+app.include_router(feed_routes.router)
 app.include_router(admin_routes.router)
 app.include_router(report_routes.router)
 
