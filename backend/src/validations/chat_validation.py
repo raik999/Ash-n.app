@@ -1,9 +1,6 @@
 from __future__ import annotations
-
 from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-
 from entities.chat import MAX_MESSAGE_LENGTH
 from validations.user_validation import UserSummaryResponse
 
@@ -44,7 +41,7 @@ class NotificationResponse(BaseModel):
 
     user: UserSummaryResponse
 
-    post_id: int
+    post_id: int | None = None
     post_preview: str | None = None
 
     created_at: datetime | None = None
