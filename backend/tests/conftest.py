@@ -8,9 +8,10 @@ os.environ["DATABASE_URL"] = ""
 
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="ashun_pruebas_")
 
+os.environ["SMTP_HOST"] = ""
+
 @pytest.fixture(scope="session")
 def base_de_pruebas():
-    
     from sqlalchemy import create_engine, text
     from config.database import init_database
     from config.settings import settings
