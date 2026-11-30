@@ -6,6 +6,14 @@ from components.feedback import show_success
 from components.layout import bottom_nav
 from components.settings_row import screen_header, section_title, settings_row
 from context.app_state import AppState
+from __future__ import annotations
+
+import flet as ft
+
+from components.feedback import show_success
+from components.layout import bottom_nav, volver_atras
+from components.settings_row import screen_header, section_title, settings_row
+from context.app_state import AppState
 from style import responsive
 from style.responsive import pantalla
 from style.theme import Colors, Radius, Space, TextSizes, app_theme
@@ -25,7 +33,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     medidas = pantalla()
 
     async def go_back(e: ft.ControlEvent) -> None:
-        await page.push_route("/profile")
+        await volver_atras(page, "/profile")
 
     async def go_to_account(e: ft.ControlEvent) -> None:
         await page.push_route("/settings/account")
@@ -123,7 +131,7 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=3, sin_leer=state.chats_sin_leer),
+        navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
         controls=[
             ft.Column(
                 spacing=0,
