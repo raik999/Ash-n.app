@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from typing import Any
 
 import flet as ft
@@ -73,7 +72,7 @@ async def view(page: ft.Page, state: AppState, tag_id: int) -> ft.View:
         padding=0,
         spacing=0,
         bgcolor=Colors.BACKGROUND,
-        navigation_bar=bottom_nav(page, selected=1, sin_leer=state.chats_sin_leer),
+        navigation_bar=bottom_nav(page, sin_leer=state.chats_sin_leer),
         controls=[
             ft.Column(
                 spacing=0,
