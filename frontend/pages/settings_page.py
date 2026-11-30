@@ -30,6 +30,9 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
     async def go_to_account(e: ft.ControlEvent) -> None:
         await page.push_route("/settings/account")
 
+    async def ir_a_agrados(e: ft.ControlEvent) -> None:
+        await page.push_route("/settings/agrados")
+
     async def elegir(e: ft.ControlEvent) -> None:
         valor = e.control.value
         await state.guardar_apariencia(valor)
@@ -158,6 +161,11 @@ async def view(page: ft.Page, state: AppState) -> ft.View:
                                     enabled=False,
                                 ),
                                 section_title("CUENTA"),
+                                settings_row(
+                                    ft.Icons.FAVORITE_BORDER,
+                                    "Usuarios de tu agrado",
+                                    on_click=ir_a_agrados,
+                                ),
                                 settings_row(
                                     ft.Icons.REMOVE_RED_EYE_OUTLINED,
                                     "Tu actividad",
