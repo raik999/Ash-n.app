@@ -18,12 +18,10 @@ class AppState:
         self.user: dict[str, Any] | None = None
         self.tags: list[dict[str, Any]] = []
         self._recents: list[dict[str, str]] | None = None
-
         self.prefs = ft.SharedPreferences()
-
         self.vivo = ConexionEnVivo()
-
         self.sin_leer: dict[str, int] = {"chats": 0, "notifications": 0}
+        self.feeds: dict[str, Any] = {}
 
     async def start(self) -> None:
         await self._drop_legacy_recents()
@@ -55,6 +53,7 @@ class AppState:
         api.set_token(token)
         await self.prefs.set(STORAGE_TOKEN_KEY, token)
         self._recents = None
+        self.feeds = {}
 
         self.vivo.arrancar(token)
         await self.refrescar_sin_leer()
@@ -64,6 +63,7 @@ class AppState:
         api.set_token(None)
         await self.prefs.remove(STORAGE_TOKEN_KEY)
         self._recents = None
+        self.feeds = {}
 
         self.vivo.detener()
         self.sin_leer = {"chats": 0, "notifications": 0}
