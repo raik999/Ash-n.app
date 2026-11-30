@@ -3,6 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from components.feedback import confirm_dialog, show_error, show_success
+from components.layout import salir_de, volver_atras
 from components.settings_row import screen_header, settings_row
 from context.app_state import AppState
 from services import chat_service
@@ -27,7 +28,7 @@ async def view(page: ft.Page, state: AppState, chat_id: int) -> ft.View:
     otro = chat["other"]
 
     async def volver(e) -> None:
-        await page.push_route(f"/chat/{chat_id}")
+        await volver_atras(page, f"/chat/{chat_id}")
 
     async def eliminar_de_verdad(cerrar) -> None:
         try:
@@ -39,7 +40,7 @@ async def view(page: ft.Page, state: AppState, chat_id: int) -> ft.View:
 
         cerrar()
         show_success(page, "Chat eliminado")
-        await page.push_route("/chats")
+        await salir_de(page, f"/chat/{chat_id}", "/chats")
 
     def eliminar(e) -> None:
         confirm_dialog(
