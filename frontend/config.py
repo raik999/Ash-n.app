@@ -17,5 +17,3 @@ def api_base_url() -> str:
         return API_URL_PRODUCCION.rstrip("/")
 
     return API_URL.rstrip("/")
-
-
