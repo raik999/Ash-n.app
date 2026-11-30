@@ -1,9 +1,6 @@
 from __future__ import annotations
-
 from typing import Any
-
 from sqlalchemy.orm import Session
-
 from entities.chat import Chat
 from entities.message import Message
 from entities.user import User
@@ -56,7 +53,7 @@ def list_chats(db: Session, user: User) -> list[ChatSummaryResponse]:
 def create_chat(
     db: Session, user: User, username: str
 ) -> tuple[ChatSummaryResponse, list[tuple[int, str, Any]]]:
-    chat, es_nuevo = chat_service.get_or_create_chat(db, user, username)
+    chat, es_nuevo = chat_service.create_chat(db, user, username)
 
     respuesta = _resumen(chat, None, 0, user)
 
@@ -94,8 +91,7 @@ def send_message(
 ) -> tuple[MessageResponse, list[tuple[int, str, Any]]]:
     mensaje = chat_service.send_message(db, user, chat_id, text)
 
-    chat = chat_service.get_chat(db, user, chat_id)
-    otro_id = chat.otro_id(user.id)
+    otro_id = mensaje.chat.otro_id(user.id)
 
     avisos = [
         (
@@ -110,9 +106,6 @@ def send_message(
 def delete_chat(
     db: Session, user: User, chat_id: int
 ) -> tuple[TextoResponse, list[tuple[int, str, Any]]]:
-    chat = chat_service.get_chat(db, user, chat_id)
-    chat_service.exigir_puede_borrar(chat, user)
-
     participantes = chat_service.delete_chat(db, user, chat_id)
 
     avisos = [
